@@ -218,8 +218,9 @@ body {
 }
 
 /* ==========================================================================
-   STATIC STUDIO BACKDROP: Spotlight Lighting + 2-Level CPU Grid + Micro-Grain
-   Zero JS loop, 0% idle CPU/GPU, razor-sharp on high-DPI & projector displays
+   STATIC PCB AURORA BACKDROP: Soft 4-Orb Aurora + Wafer Dots + Still PCB Traces
+   Exact aesthetic of the PCB Aurora design, 100% stationary (zero eye fatigue,
+   zero JS loop, 0% idle CPU/GPU, crisp vector on 4K & projector displays)
    ========================================================================== */
 .studio-backdrop {
   position: fixed;
@@ -229,45 +230,89 @@ body {
   overflow: hidden;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 74% 48% at 52% -8%, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0.03) 44%, transparent 72%),
-    radial-gradient(ellipse 52% 46% at 86% 80%, rgba(5, 150, 105, 0.085) 0%, transparent 66%),
-    radial-gradient(ellipse 46% 42% at 10% 18%, rgba(255, 255, 255, 0.92) 0%, transparent 70%),
-    linear-gradient(180deg, #f3f6fc 0%, #edf1f8 52%, #e9eef6 100%);
+    radial-gradient(ellipse 46% 42% at 13% 15%, rgba(37, 99, 235, 0.145) 0%, rgba(37, 99, 235, 0.04) 48%, transparent 74%),
+    radial-gradient(ellipse 44% 40% at 88% 17%, rgba(5, 150, 105, 0.135) 0%, rgba(5, 150, 105, 0.035) 48%, transparent 74%),
+    radial-gradient(ellipse 48% 44% at 50% 90%, rgba(14, 165, 233, 0.115) 0%, rgba(14, 165, 233, 0.025) 50%, transparent 74%),
+    radial-gradient(ellipse 38% 36% at 86% 82%, rgba(217, 119, 6, 0.09) 0%, transparent 68%),
+    linear-gradient(135deg, #e9effb 0%, #f4f7fc 50%, #e7f4f1 100%);
 }
 
 :root[data-theme="dark"] .studio-backdrop {
   background-image:
-    radial-gradient(ellipse 70% 46% at 52% -10%, rgba(59, 130, 246, 0.24) 0%, rgba(37, 99, 235, 0.07) 44%, transparent 72%),
-    radial-gradient(ellipse 48% 42% at 82% 76%, rgba(16, 185, 129, 0.12) 0%, transparent 66%),
-    radial-gradient(ellipse 44% 38% at 12% 84%, rgba(56, 189, 248, 0.08) 0%, transparent 68%),
-    linear-gradient(180deg, #090e1c 0%, #070b14 54%, #050811 100%);
+    radial-gradient(ellipse 48% 44% at 13% 15%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.06) 48%, transparent 74%),
+    radial-gradient(ellipse 46% 42% at 88% 17%, rgba(16, 185, 129, 0.21) 0%, rgba(16, 185, 129, 0.05) 48%, transparent 74%),
+    radial-gradient(ellipse 50% 46% at 50% 90%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.035) 50%, transparent 74%),
+    radial-gradient(ellipse 40% 38% at 86% 82%, rgba(245, 158, 11, 0.12) 0%, transparent 68%),
+    linear-gradient(135deg, #050914 0%, #0a1224 50%, #071421 100%);
 }
 
-/* Two-level precision architectural coordinate grid (24px minor / 120px major + crosshairs) */
-.studio-grid {
+/* Calibrated static silicon wafer micro-dot matrix */
+.studio-dot-grid {
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Cpath d='M12.5 0V120M36.5 0V120M84.5 0V120M108.5 0V120M0 12.5H120M0 36.5H120M0 84.5H120M0 108.5H120' stroke='%230f172a' stroke-opacity='0.042' stroke-width='0.75'/%3E%3Cpath d='M60.5 0V120M0 60.5H120' stroke='%231e3a8a' stroke-opacity='0.085' stroke-width='0.9'/%3E%3Cpath d='M56.5 60.5H64.5M60.5 56.5V64.5' stroke='%231d4ed8' stroke-opacity='0.28' stroke-width='1.15' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 120px 120px;
-  mask-image: radial-gradient(ellipse 88% 80% at 52% 40%, #000 30%, rgba(0, 0, 0, 0.48) 70%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 88% 80% at 52% 40%, #000 30%, rgba(0, 0, 0, 0.48) 70%, transparent 100%);
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.095) 1px, transparent 1.1px);
+  background-size: 28px 28px;
 }
 
-:root[data-theme="dark"] .studio-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Cpath d='M12.5 0V120M36.5 0V120M84.5 0V120M108.5 0V120M0 12.5H120M0 36.5H120M0 84.5H120M0 108.5H120' stroke='%2394a3b8' stroke-opacity='0.06' stroke-width='0.75'/%3E%3Cpath d='M60.5 0V120M0 60.5H120' stroke='%2360a5fa' stroke-opacity='0.12' stroke-width='0.9'/%3E%3Cpath d='M56.5 60.5H64.5M60.5 56.5V64.5' stroke='%2360a5fa' stroke-opacity='0.38' stroke-width='1.15' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+:root[data-theme="dark"] .studio-dot-grid {
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.14) 1px, transparent 1.1px);
 }
 
-/* Tactile static micro-grain finish (fine matte paper in Light / anodized aluminum in Dark) */
+/* Static 45-degree PCB circuit pathways & frozen signal accents (edge-anchored, zero overflow) */
+.studio-pcb-svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(460px, 48vw);
+  height: 100%;
+  display: block;
+}
+
+.studio-pcb-svg.is-left {
+  left: 0;
+}
+
+.studio-pcb-svg.is-right {
+  right: 0;
+}
+
+.studio-pcb-svg .pcb-traces { stroke: rgba(29, 78, 216, 0.11); }
+.studio-pcb-svg .pcb-vias { stroke: rgba(15, 23, 42, 0.18); fill: var(--bg); }
+.studio-pcb-svg .pcb-sig-fcfs { stroke: rgba(37, 99, 235, 0.28); }
+.studio-pcb-svg .pcb-sig-imp { stroke: rgba(5, 150, 105, 0.27); }
+.studio-pcb-svg .pcb-sig-rr { stroke: rgba(180, 71, 11, 0.24); }
+.studio-pcb-svg .pcb-glow-fcfs { fill: rgba(37, 99, 235, 0.22); }
+.studio-pcb-svg .pcb-dot-fcfs { fill: #1d4ed8; }
+.studio-pcb-svg .pcb-glow-imp { fill: rgba(5, 150, 105, 0.22); }
+.studio-pcb-svg .pcb-dot-imp { fill: #047857; }
+.studio-pcb-svg .pcb-glow-rr { fill: rgba(180, 71, 11, 0.20); }
+.studio-pcb-svg .pcb-dot-rr { fill: #b4470b; }
+.studio-pcb-svg .pcb-specks { fill: rgba(29, 78, 216, 0.18); }
+
+:root[data-theme="dark"] .studio-pcb-svg .pcb-traces { stroke: rgba(96, 165, 250, 0.16); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-vias { stroke: rgba(148, 163, 184, 0.30); fill: #070d1c; }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-sig-fcfs { stroke: rgba(96, 165, 250, 0.42); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-sig-imp { stroke: rgba(52, 211, 153, 0.40); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-sig-rr { stroke: rgba(251, 146, 60, 0.34); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-glow-fcfs { fill: rgba(96, 165, 250, 0.30); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-dot-fcfs { fill: #93c5fd; }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-glow-imp { fill: rgba(52, 211, 153, 0.30); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-dot-imp { fill: #6ee7b7; }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-glow-rr { fill: rgba(251, 146, 60, 0.26); }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-dot-rr { fill: #fdba74; }
+:root[data-theme="dark"] .studio-pcb-svg .pcb-specks { fill: rgba(148, 163, 184, 0.26); }
+
+/* Ultra-subtle static micro-grain finish for tactile surface depth */
 .studio-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.032;
+  opacity: 0.022;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 
 :root[data-theme="dark"] .studio-grain {
-  opacity: 0.044;
+  opacity: 0.032;
 }
 
 /* ==========================================================================
