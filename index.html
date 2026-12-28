@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('cpu_sched_theme');
+        var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = saved === 'dark' || saved === 'light' ? saved : (sysDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = resolved;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = saved === 'dark' || saved === 'light' ? saved : 'light dark';
+      } catch (_) {}
+    })();
+  </script>
+  <title>Đề tài 01 · Mô phỏng Điều phối Tiến trình CPU — CTDL &amp; GT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='%230f172a'/%3E%3Cg stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='12' y1='4' x2='12' y2='8'/%3E%3Cline x1='18' y1='4' x2='18' y2='8'/%3E%3Cline x1='24' y1='4' x2='24' y2='8'/%3E%3Cline x1='12' y1='28' x2='12' y2='32'/%3E%3Cline x1='18' y1='28' x2='18' y2='32'/%3E%3Cline x1='24' y1='28' x2='24' y2='32'/%3E%3Cline x1='4' y1='12' x2='8' y2='12'/%3E%3Cline x1='4' y1='18' x2='8' y2='18'/%3E%3Cline x1='4' y1='24' x2='8' y2='24'/%3E%3Cline x1='28' y1='12' x2='32' y2='12'/%3E%3Cline x1='28' y1='18' x2='32' y2='18'/%3E%3Cline x1='28' y1='24' x2='32' y2='24'/%3E%3C/g%3E%3Crect x='9' y='9' width='18' height='18' rx='4' fill='url(%23g)'/%3E%3Crect x='13.5' y='13.5' width='9' height='9' rx='2' fill='%230f172a' fill-opacity='.55' stroke='%23ffffff' stroke-width='1.3'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%2334d399'/%3E%3C/svg%3E">
+  <meta name="description" content="Trang web thuyết trình Bài tập lớn môn Cấu trúc Dữ liệu và Giải thuật — Đề tài 01: Mô phỏng điều phối tiến trình CPU (FCFS, Round Robin và cải tiến RR-HRRN).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="web/css/font.css">
+  <link rel="stylesheet" href="web/css/styles.css">
+</head>
+<body>
+  <canvas id="ambient-bg" class="ambient-bg" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main-workspace">Chuyển thẳng tới nội dung chính</a>
+
+  <div class="app-shell">
+    <!-- TOP BAR: Identity + 3 Spring-Gliding Pill Tabs + Theme Toggle & Guide -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="brand-cpu-svg" viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cpu-die-grad" x1="8" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#60a5fa"></stop>
+                <stop offset="55%" stop-color="#3b82f6"></stop>
+                <stop offset="100%" stop-color="#10b981"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Precision metallic pins on 4 sides -->
+            <g class="cpu-pins" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="12" y1="3.5" x2="12" y2="7.2"></line>
+              <line x1="18" y1="3.5" x2="18" y2="7.2"></line>
+              <line x1="24" y1="3.5" x2="24" y2="7.2"></line>
+              <line x1="12" y1="28.8" x2="12" y2="32.5"></line>
+              <line x1="18" y1="28.8" x2="18" y2="32.5"></line>
+              <line x1="24" y1="28.8" x2="24" y2="32.5"></line>
+              <line x1="3.5" y1="12" x2="7.2" y2="12"></line>
+              <line x1="3.5" y1="18" x2="7.2" y2="18"></line>
+              <line x1="3.5" y1="24" x2="7.2" y2="24"></line>
+              <line x1="28.8" y1="12" x2="32.5" y2="12"></line>
+              <line x1="28.8" y1="18" x2="32.5" y2="18"></line>
+              <line x1="28.8" y1="24" x2="32.5" y2="24"></line>
+            </g>
+            <!-- Outer silicon package -->
+            <rect x="7.8" y="7.8" width="20.4" height="20.4" rx="4.5" fill="url(#cpu-die-grad)" fill-opacity="0.24" stroke="url(#cpu-die-grad)" stroke-width="1.6"></rect>
+            <!-- Inner core die & micro-bus -->
+            <rect x="12.6" y="12.6" width="10.8" height="10.8" rx="2.4" fill="url(#cpu-die-grad)" stroke="rgba(255,255,255,0.85)" stroke-width="1.15"></rect>
+            <!-- Active execution core pulse -->
+            <circle cx="18" cy="18" r="2.2" fill="#ffffff" class="cpu-core-pulse"></circle>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="ts-title brand-title">Điều phối Tiến trình CPU</h1>
+          <p class="brand-sub">BTL CTDL &amp; GT · FCFS · Round Robin · RR-HRRN</p>
+        </div>
+      </div>
+
+      <nav class="pill-nav" aria-label="Điều hướng chế độ mô phỏng">
+        <div class="pill-tablist" id="main-pill-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Chuyển đổi 3 trang chính">
+          <span class="pill-glider" id="pill-glider" aria-hidden="true"></span>
+          <button
+            type="button"
+            role="tab"
+            id="tab-presets"
+            class="pill-tab"
+            aria-selected="true"
+            focusgroupstart
+            data-tab="presets"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="3.5" width="7" height="3.2" rx="1.2"></rect>
+              <rect x="6" y="8.4" width="10.5" height="3.2" rx="1.2"></rect>
+              <rect x="3.5" y="13.3" width="9" height="3.2" rx="1.2"></rect>
+            </svg>
+            <span>Biểu đồ dữ liệu mẫu</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-custom"
+            class="pill-tab"
+            aria-selected="false"
+            tabindex="-1"
+            data-tab="custom"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12.5 3.5l4 4L7 17H3v-4l9.5-9.5z"></path>
+            </svg>
+            <span>Nhập &amp; vẽ dữ liệu</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-history"
+            class="pill-tab"
+            aria-selected="false"
+            tabindex="-1"
+            data-tab="history"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.2"></circle>
+              <polyline points="10 6.2 10 10 12.8 11.6"></polyline>
+            </svg>
+            <span>Lịch sử</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-theme-toggle" id="btn-theme-toggle" aria-label="Chuyển đổi giao diện sáng và tối" title="Chuyển giao diện Sáng / Tối">
+          <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 11.5A7.2 7.2 0 1 1 8.5 3a5.8 5.8 0 0 0 8.5 8.5z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.6"></circle>
+            <line x1="10" y1="2.2" x2="10" y2="4.2"></line>
+            <line x1="10" y1="15.8" x2="10" y2="17.8"></line>
+            <line x1="2.2" y1="10" x2="4.2" y2="10"></line>
+            <line x1="15.8" y1="10" x2="17.8" y2="10"></line>
+            <line x1="4.5" y1="4.5" x2="5.9" y2="5.9"></line>
+            <line x1="14.1" y1="14.1" x2="15.5" y2="15.5"></line>
+            <line x1="15.5" y1="4.5" x2="14.1" y2="5.9"></line>
+            <line x1="5.9" y1="14.1" x2="4.5" y2="15.5"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-outline" id="btn-open-guide">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"></circle>
+            <line x1="10" y1="9" x2="10" y2="13.5"></line>
+            <circle cx="10" cy="6.4" r="0.6" fill="currentColor"></circle>
+          </svg>
+          <span>Thuyết minh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DOTTED DRAFTING DIVIDER -->
+    <div class="dotted-divider" aria-hidden="true"></div>
+
+    <!-- MAIN 3-PANEL WORKSPACE -->
+    <main id="main-workspace" class="workspace-root">
+      <!-- ================================================================ -->
+      <!-- PANEL 1: PRESET DATASETS (Trang vẽ biểu đồ bằng dữ liệu mẫu)     -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-presets"
+        role="tabpanel"
+        aria-labelledby="tab-presets"
+        class="tab-panel"
+      >
+        <div class="presets-layout">
+          <!-- LEFT SIDEBAR: Dữ liệu được cho sẵn -->
+          <aside class="dataset-sidebar" aria-label="Danh sách dữ liệu được cho sẵn">
+            <div class="sidebar-head">
+              <h2 class="sidebar-title">Dữ liệu được cho sẵn</h2>
+              <span class="sidebar-meta">16 tệp</span>
+            </div>
+
+            <div class="mobile-dataset-select-wrap">
+              <label for="mobile-dataset-select" class="sr-only">Chọn tệp dữ liệu mẫu</label>
+              <select id="mobile-dataset-select" class="mobile-dataset-select"></select>
+            </div>
+
+            <div class="dataset-scroll-area sleek-scroll">
+              <div class="dataset-groups" id="dataset-sidebar-list"></div>
+            </div>
+          </aside>
+
+          <!-- RIGHT MAIN STAGE -->
+          <div class="stage-column">
+            <div class="stage-scope-bar">
+              <div class="chart-jump-pills" id="preset-chart-pills" role="group" aria-label="Chọn loại biểu đồ"></div>
+
+              <div class="scope-controls">
+                <div class="quantum-control" id="preset-quantum-wrap">
+                  <label for="preset-q-input" class="q-label">Lượng tử <code>q</code></label>
+                  <div class="q-stepper">
+                    <button type="button" class="q-step-btn" id="preset-q-dec" aria-label="Giảm lượng tử q">−</button>
+                    <input type="number" id="preset-q-input" class="q-input" min="1" max="1000" step="1" value="2">
+                    <button type="button" class="q-step-btn" id="preset-q-inc" aria-label="Tăng lượng tử q">+</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="q-reset-btn"
+                    id="preset-q-reset"
+                    disabled
+                    aria-label="Đặt lại lượng tử q mặc định của tệp"
+                    title="Đặt lại q mặc định"
+                  >↺</button>
+                </div>
+                <button type="button" class="btn-subtle-action" id="preset-save-history">
+                  + Lưu lịch sử
+                </button>
+              </div>
+            </div>
+
+            <!-- SIGNATURE CENTRAL STAGE: < [ Chart Frame ] > -->
+            <div class="carousel-stage">
+              <button
+                type="button"
+                class="stage-arrow stage-arrow-prev"
+                id="preset-prev-chart"
+                aria-label="Chuyển sang biểu đồ trước"
+                title="Biểu đồ trước (Phím ←)"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span class="stage-arrow-label">Biểu đồ trước</span>
+              </button>
+
+              <article class="chart-frame" aria-live="polite">
+                <header class="chart-frame-head">
+                  <div class="chart-frame-titles">
+                    <span class="chart-step-index" id="preset-chart-index">1 / 5</span>
+                    <h3 class="chart-frame-title" id="preset-chart-title">Biểu đồ Gantt</h3>
+                  </div>
+                  <div class="chart-frame-status" id="preset-chart-status"></div>
+                </header>
+
+                <div class="chart-viewport" id="preset-chart-viewport">
+                  <div class="chart-slide is-current sleek-scroll" id="preset-chart-body"></div>
+                </div>
+                <div class="stage-dots-bar" id="preset-stage-dots" aria-hidden="true"></div>
+              </article>
+
+              <button
+                type="button"
+                class="stage-arrow stage-arrow-next"
+                id="preset-next-chart"
+                aria-label="Chuyển sang biểu đồ tiếp theo"
+                title="Biểu đồ tiếp theo (Phím →)"
+              >
+                <span class="stage-arrow-label">Biểu đồ sau</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- DATASET NAME PLAQUE -->
+            <div class="dataset-caption-bar" id="preset-caption-bar">
+              <div class="caption-primary">
+                <span class="caption-kicker">Tên dữ liệu:</span>
+                <strong class="caption-filename" id="preset-dataset-name">sample.txt</strong>
+                <span class="caption-meta-inline" id="preset-dataset-meta"></span>
+              </div>
+              <div class="caption-actions">
+                <button type="button" class="btn-ghost-sm" id="btn-toggle-raw-file" aria-expanded="false">
+                  Xem tệp gốc
+                </button>
+                <button type="button" class="btn-ghost-sm" id="btn-clone-to-custom">
+                  Chỉnh sửa dữ liệu này →
+                </button>
+              </div>
+            </div>
+
+            <div class="raw-file-drawer" id="preset-raw-drawer" hidden>
+              <div class="raw-file-head">
+                <span id="preset-raw-path">01_CPU/sample.txt</span>
+                <span class="raw-format-hint">Định dạng chuẩn: dòng 1 <code>n q</code>, các dòng sau <code>PID Arrival Burst</code></span>
+              </div>
+              <pre class="raw-file-code sleek-scroll" id="preset-raw-code"></pre>
+            </div>
+
+            <!-- EVIDENCE LEDGER & PRESENTATION INSIGHTS -->
+            <div class="evidence-grid" id="preset-evidence-grid">
+              <section class="evidence-panel" aria-labelledby="preset-ledger-heading">
+                <div class="panel-head">
+                  <h3 id="preset-ledger-heading">Bảng tổng hợp 3 thuật toán</h3>
+                  <span class="panel-note">Khớp 100% logic <code>main.cpp</code></span>
+                </div>
+                <div id="preset-summary-ledger"></div>
+              </section>
+
+              <section class="evidence-panel" aria-labelledby="preset-insight-heading">
+                <div class="panel-head">
+                  <h3 id="preset-insight-heading">Nhận xét thuyết trình</h3>
+                  <span class="panel-note">Phân tích tự động theo bộ dữ liệu</span>
+                </div>
+                <ul class="insight-list" id="preset-insight-list"></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 2: CUSTOM INPUT & LIVE CHARTING (Trang nhập + vẽ tự nhập)  -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-custom"
+        role="tabpanel"
+        aria-labelledby="tab-custom"
+        class="tab-panel"
+        hidden
+      >
+        <div class="custom-layout">
+          <aside class="custom-editor-panel" aria-label="Trình nhập dữ liệu tiến trình">
+            <div class="editor-head">
+              <h2>Nhập dữ liệu tự tạo</h2>
+              <p>Thử nghiệm trực tiếp dữ liệu mới khi bảo vệ — kiểm tra đầy đủ mọi ràng buộc như <code>main.cpp</code>.</p>
+            </div>
+
+            <form id="custom-form" novalidate>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="custom-name">Tên bộ dữ liệu</label>
+                  <input
+                    type="text"
+                    id="custom-name"
+                    name="datasetName"
+                    value="demo_tu_nhap.txt"
+                    required
+                    maxlength="64"
+                    placeholder="vd: test_bao_ve.txt"
+                  >
+                </div>
+                <div class="field">
+                  <label for="custom-quantum">Lượng tử <code>q</code> (&gt; 0)</label>
+                  <input
+                    type="number"
+                    id="custom-quantum"
+                    name="quantum"
+                    value="3"
+                    min="1"
+                    step="1"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="editor-mode-bar">
+                <div class="seg-group" role="group" aria-label="Chế độ nhập liệu">
+                  <button type="button" class="seg-btn is-active" id="mode-btn-table" data-editor-mode="table">Nhập dạng bảng</button>
+                  <button type="button" class="seg-btn" id="mode-btn-text" data-editor-mode="text">Văn bản / Tệp .txt</button>
+                </div>
+              </div>
+
+              <div class="quick-fill-bar">
+                <span class="quick-fill-label">Nạp nhanh:</span>
+                <button type="button" class="btn-chip" data-quick-fill="mixed">Ngắn–dài xen kẽ</button>
+                <button type="button" class="btn-chip" data-quick-fill="random6">Ngẫu nhiên (6)</button>
+                <button type="button" class="btn-chip" data-quick-fill="random12">Ngẫu nhiên (12)</button>
+                <button type="button" class="btn-chip btn-chip-warn" data-quick-fill="error-demo">Thử ca lỗi</button>
+              </div>
+
+              <div id="editor-mode-table" class="editor-mode-box">
+                <div class="proc-rows-head">
+                  <span>Mã PID</span>
+                  <span>Arrival (≥ 0)</span>
+                  <span>Burst (&gt; 0)</span>
+                  <span class="sr-only">Xóa</span>
+                </div>
+                <div class="proc-rows-list sleek-scroll" id="custom-rows-list"></div>
+                <button type="button" class="btn-add-row" id="btn-add-proc-row">
+                  + Thêm tiến trình
+                </button>
+              </div>
+
+              <div id="editor-mode-text" class="editor-mode-box" hidden>
+                <div class="file-upload-row">
+                  <label for="custom-file-input" class="btn-outline-sm file-upload-label">
+                    Tải tệp .txt từ máy
+                  </label>
+                  <input type="file" id="custom-file-input" accept=".txt,text/plain" class="sr-only">
+                  <span class="upload-hint">Định dạng <code>n q</code> ở dòng đầu, sau đó <code>PID A B</code></span>
+                </div>
+                <label for="custom-raw-textarea" class="sr-only">Nội dung dữ liệu dạng văn bản</label>
+                <textarea
+                  id="custom-raw-textarea"
+                  class="raw-textarea sleek-scroll"
+                  rows="10"
+                  spellcheck="false"
+                  placeholder="4 3&#10;P1 0 10&#10;P2 1 2&#10;P3 2 1&#10;P4 4 6"
+                ></textarea>
+              </div>
+
+              <div id="custom-error-box" class="form-error-box" role="alert" hidden></div>
+
+              <div class="editor-actions">
+                <button type="submit" class="btn-primary" id="btn-run-custom">
+                  Vẽ biểu đồ &amp; Lưu lịch sử
+                </button>
+                <button type="button" class="btn-outline" id="btn-download-txt" title="Xuất tệp .txt chuẩn để chạy trực tiếp với main.exe">
+                  Tải .txt
+                </button>
+              </div>
+            </form>
+          </aside>
+
+          <div class="stage-column">
+            <div class="stage-scope-bar">
+              <div class="chart-jump-pills" id="custom-chart-pills" role="group" aria-label="Chọn loại biểu đồ cho dữ liệu tự nhập"></div>
+              <div class="scope-controls">
+                <span class="live-badge" id="custom-status-pill">Sẵn sàng mô phỏng</span>
+              </div>
+            </div>
+
+            <div class="carousel-stage">
+              <button
+                type="button"
+                class="stage-arrow stage-arrow-prev"
+                id="custom-prev-chart"
+                aria-label="Chuyển sang biểu đồ trước"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span class="stage-arrow-label">Biểu đồ trước</span>
+              </button>
+
+              <article class="chart-frame" aria-live="polite">
+                <header class="chart-frame-head">
+                  <div class="chart-frame-titles">
+                    <span class="chart-step-index" id="custom-chart-index">1 / 5</span>
+                    <h3 class="chart-frame-title" id="custom-chart-title">Biểu đồ Gantt</h3>
+                  </div>
+                  <div class="chart-frame-status" id="custom-chart-status"></div>
+                </header>
+                <div class="chart-viewport" id="custom-chart-viewport">
+                  <div class="chart-slide is-current sleek-scroll" id="custom-chart-body"></div>
+                </div>
+                <div class="stage-dots-bar" id="custom-stage-dots" aria-hidden="true"></div>
+              </article>
+
+              <button
+                type="button"
+                class="stage-arrow stage-arrow-next"
+                id="custom-next-chart"
+                aria-label="Chuyển sang biểu đồ tiếp theo"
+              >
+                <span class="stage-arrow-label">Biểu đồ sau</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div class="dataset-caption-bar">
+              <div class="caption-primary">
+                <span class="caption-kicker">Tên dữ liệu:</span>
+                <strong class="caption-filename" id="custom-dataset-name">demo_tu_nhap.txt</strong>
+                <span class="caption-meta-inline" id="custom-dataset-meta"></span>
+              </div>
+            </div>
+
+            <div class="evidence-grid">
+              <section class="evidence-panel" aria-labelledby="custom-ledger-heading">
+                <div class="panel-head">
+                  <h3 id="custom-ledger-heading">Bảng tổng hợp 3 thuật toán</h3>
+                </div>
+                <div id="custom-summary-ledger"></div>
+              </section>
+
+              <section class="evidence-panel" aria-labelledby="custom-insight-heading">
+                <div class="panel-head">
+                  <h3 id="custom-insight-heading">Nhận xét tự động</h3>
+                </div>
+                <ul class="insight-list" id="custom-insight-list"></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PANEL 3: HISTORY (Trang lịch sử)                                 -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-history"
+        role="tabpanel"
+        aria-labelledby="tab-history"
+        class="tab-panel"
+        hidden
+      >
+        <div class="history-layout">
+          <div class="history-toolbar">
+            <div>
+              <h2 class="history-title">Lịch sử mô phỏng đã lưu</h2>
+              <p class="history-sub">Mở lại ngay bất kỳ lần chạy nào để vẽ biểu đồ hoặc tích chọn 2 bản ghi để đối chiếu trực tiếp.</p>
+            </div>
+
+            <div class="history-controls">
+              <div class="seg-group" role="group" aria-label="Lọc nguồn lịch sử">
+                <button type="button" class="seg-btn is-active" data-history-filter="all">Tất cả</button>
+                <button type="button" class="seg-btn" data-history-filter="custom">Tự nhập</button>
+                <button type="button" class="seg-btn" data-history-filter="preset">Dữ liệu mẫu</button>
+              </div>
+              <button type="button" class="btn-outline-danger" id="btn-clear-history">
+                Xóa toàn bộ
+              </button>
+            </div>
+          </div>
+
+          <div class="history-compare-panel" id="history-compare-panel" hidden></div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Trường Đại học Thăng Long · Khoa Công nghệ Thông tin · Môn Cấu trúc Dữ liệu &amp; Giải thuật</span>
+      <span>Đề tài 01: Mô phỏng Điều phối Tiến trình CPU — <code>main.cpp</code> (10/10 ca hợp lệ + 6/6 ca lỗi PASS)</span>
+    </footer>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- PRESENTATION REFERENCE DIALOG (4-Tab Interactive Presentation Deck) -->
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div class="dialog-head-info">
+          <span class="dialog-kicker">Trường Đại học Thăng Long · Khoa CNTT · BTL Cấu trúc Dữ liệu &amp; Giải thuật</span>
+          <h2 id="guide-dialog-title">Thuyết minh Đề tài 01: Mô phỏng Điều phối Tiến trình CPU</h2>
+        </div>
+        <button type="button" class="dialog-close" id="btn-close-guide" aria-label="Đóng cửa sổ thuyết minh">✕</button>
+      </header>
+
+      <!-- 4-Section Presentation Tabs -->
+      <div class="guide-tabs-bar" role="tablist" aria-label="Các phần thuyết minh đề tài">
+        <button type="button" role="tab" class="guide-tab" id="gtab-overview" data-guide-tab="0" aria-selected="true">
+          <span class="gtab-num">01</span> Đề bài &amp; Quy ước
+        </button>
+        <button type="button" role="tab" class="guide-tab" id="gtab-dsa" data-guide-tab="1" aria-selected="false" tabindex="-1">
+          <span class="gtab-num">02</span> Cấu trúc Dữ liệu &amp; C++
+        </button>
+        <button type="button" role="tab" class="guide-tab" id="gtab-algos" data-guide-tab="2" aria-selected="false" tabindex="-1">
+          <span class="gtab-num">03</span> 3 Thuật toán &amp; RR-HRRN
+        </button>
+        <button type="button" role="tab" class="guide-tab" id="gtab-bench" data-guide-tab="3" aria-selected="false" tabindex="-1">
+          <span class="gtab-num">04</span> Kiểm thử &amp; Đánh giá
+        </button>
+      </div>
+
+      <div class="dialog-body sleek-scroll" id="guide-dialog-body">
+        <!-- SLIDE 1: ĐỀ BÀI & QUY ƯỚC -->
+        <div class="guide-pane" data-guide-pane="0">
+          <div class="guide-lead-grid">
+            <div class="guide-card">
+              <h3>Bài toán đặt ra (1 CPU, Non-I/O)</h3>
+              <p>
+                Trong hệ thống có <strong>một CPU duy nhất</strong>, nhiều tiến trình cùng đến và chờ xử lý. Một tiến trình chạy lâu có thể gây <em>hiệu ứng đoàn tàu (Convoy Effect)</em>, khiến các tiến trình ngắn phải chờ lâu dù chỉ cần CPU rất ít.
+              </p>
+              <p>
+                Giả thiết đề bài: mỗi tiến trình chỉ cần một đợt CPU (<code>Burst</code>), không có yêu cầu vào/ra (I/O) và bỏ qua thời gian chuyển ngữ cảnh (overhead = 0). Chương trình cần phân biệt rõ <strong>thời điểm chạy lần đầu</strong> (<code>FirstRun</code>) với <strong>thời điểm kết thúc</strong> (<code>Completion</code>).
+              </p>
+            </div>
+
+            <div class="guide-card guide-card-accent">
+              <h3>Định dạng dữ liệu &amp; Công thức chỉ số</h3>
+              <div class="guide-kv-list">
+                <div><span>Dòng đầu tệp</span><code>n q</code> (số tiến trình &amp; lượng tử)</div>
+                <div><span><code>n</code> dòng tiếp theo</span><code>PID Arrival Burst</code></div>
+                <div><span>Turnaround (TAT)</span><code>Completion − Arrival</code></div>
+                <div><span>Waiting (WT)</span><code>Turnaround − Burst</code></div>
+                <div><span>Response (RT)</span><code>FirstRun − Arrival</code></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="guide-section">
+            <h3>4 Quy ước điều phối chặt chẽ (khớp 100% <code>01_CPU/expected.csv</code>)</h3>
+            <div class="guide-rules-grid">
+              <div class="rule-box">
+                <span class="rule-idx">1</span>
+                <div>
+                  <strong>Trùng thời điểm đến (<code>Arrival</code> bằng nhau)</strong>
+                  <p>Giữ nguyên thứ tự xuất hiện trong tệp đầu vào nhờ thuật toán <em>Merge Sort ổn định</em> tự cài đặt (<code>comesBefore</code> so sánh <code>arrival</code> rồi <code>inputIndex</code>).</p>
+                </div>
+              </div>
+              <div class="rule-box">
+                <span class="rule-idx">2</span>
+                <div>
+                  <strong>Tiến trình mới đến đúng mốc hết lượt Round Robin</strong>
+                  <p>Mọi tiến trình có <code>arrival ≤ currentTime</code> được đưa vào cuối <code>ReadyQueue</code> <strong>trước khi</strong> đưa tiến trình vừa hết lượng tử quay lại hàng đợi.</p>
+                </div>
+              </div>
+              <div class="rule-box">
+                <span class="rule-idx">3</span>
+                <div>
+                  <strong>Khoảng CPU rỗi (<code>[IDLE]</code>)</strong>
+                  <p>Đồng hồ luôn bắt đầu tại <code>t = 0</code>. Khi chưa có tiến trình nào sẵn sàng, CPU ghi nhận đoạn <code>[IDLE]</code> kéo dài tới thời điểm đến sớm nhất tiếp theo.</p>
+                </div>
+              </div>
+              <div class="rule-box">
+                <span class="rule-idx">4</span>
+                <div>
+                  <strong>Số lần đổi tiến trình (<code>Switches</code>)</strong>
+                  <p>Đếm chính xác số lần CPU chuyển sang phục vụ một tiến trình <em>khác</em> tiến trình vừa chạy liền trước (không tính khi cùng một tiến trình chạy tiếp).</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="guide-section">
+            <h3>Kiểm soát &amp; Từ chối 6 dạng dữ liệu đầu vào không hợp lệ</h3>
+            <div class="guide-err-chips">
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="invalid"><code>invalid.txt</code> · q = 0 ↗</button>
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="err_neg_quantum"><code>err_neg_quantum.txt</code> · q &lt; 0 ↗</button>
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="err_dup_pid"><code>err_dup_pid.txt</code> · Trùng PID ↗</button>
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="err_neg_arrival"><code>err_neg_arrival.txt</code> · Arrival &lt; 0 ↗</button>
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="err_zero_burst"><code>err_zero_burst.txt</code> · Burst ≤ 0 ↗</button>
+              <button type="button" class="err-jump-chip" data-guide-jump-ds="err_missing_rows"><code>err_missing_rows.txt</code> · Thiếu dòng ↗</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- SLIDE 2: CẤU TRÚC DỮ LIỆU & KIẾN TRÚC C++ -->
+        <div class="guide-pane" data-guide-pane="1" hidden>
+          <div class="guide-lead-grid">
+            <div class="guide-card">
+              <h3>Kiến trúc thuần C++ trong 1 tệp <code>main.cpp</code></h3>
+              <p>
+                Toàn bộ chương trình viết thuần C++ chuẩn trong duy nhất tệp <code>main.cpp</code> (1.474 dòng, chia 7 phân vùng rõ ràng), chỉ sử dụng đúng 6 thư viện chuẩn: <code>&lt;iostream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;iomanip&gt;</code>, <code>&lt;string&gt;</code>, <code>&lt;vector&gt;</code>, <code>&lt;limits&gt;</code> — không phụ thuộc thư viện ngoài hay API hệ điều hành.
+              </p>
+              <div class="guide-struct-tags">
+                <span><code>struct Process</code> (pid, arrival, burst, inputIndex)</span>
+                <span><code>struct GanttSlice</code> (label, processIndex, start, end)</span>
+                <span><code>struct ProcessMetric</code> (8 chỉ số + GanttSum)</span>
+                <span><code>struct ScheduleResult</code> (gantt, metrics, valid)</span>
+              </div>
+            </div>
+
+            <div class="guide-card guide-card-accent">
+              <h3>Sơ đồ Hàng đợi Liên kết <code>ReadyQueue</code> (O(1))</h3>
+              <p class="guide-mini-note">Tự cài đặt danh sách liên kết đơn với hai con trỏ <code>head</code> và <code>tail</code> để phục vụ Round Robin mà không tốn chi phí dịch mảng.</p>
+              <svg viewBox="0 0 420 90" class="guide-dsa-svg" role="img" aria-label="Sơ đồ hàng đợi liên kết đơn ReadyQueue với con trỏ head và tail">
+                <defs>
+                  <marker id="dsa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--fcfs)"></path>
+                  </marker>
+                </defs>
+                <text x="54" y="18" text-anchor="middle" class="dsa-ptr-lbl">head (pop O(1))</text>
+                <line x1="54" y1="23" x2="54" y2="42" stroke="var(--fcfs)" stroke-width="1.8" marker-end="url(#dsa-arrow)"></line>
+                <text x="278" y="18" text-anchor="middle" class="dsa-ptr-lbl">tail (push O(1))</text>
+                <line x1="278" y1="23" x2="278" y2="42" stroke="var(--imp)" stroke-width="1.8" marker-end="url(#dsa-arrow)"></line>
+
+                <rect x="16" y="45" width="76" height="36" rx="8" class="dsa-node-box"></rect>
+                <line x1="68" y1="45" x2="68" y2="81" class="dsa-node-div"></line>
+                <text x="42" y="67" text-anchor="middle" class="dsa-node-txt">P1</text>
+                <line x1="92" y1="63" x2="122" y2="63" stroke="var(--fcfs)" stroke-width="1.8" marker-end="url(#dsa-arrow)"></line>
+
+                <rect x="128" y="45" width="76" height="36" rx="8" class="dsa-node-box"></rect>
+                <line x1="180" y1="45" x2="180" y2="81" class="dsa-node-div"></line>
+                <text x="154" y="67" text-anchor="middle" class="dsa-node-txt">P2</text>
+                <line x1="204" y1="63" x2="234" y2="63" stroke="var(--fcfs)" stroke-width="1.8" marker-end="url(#dsa-arrow)"></line>
+
+                <rect x="240" y="45" width="76" height="36" rx="8" class="dsa-node-box is-tail"></rect>
+                <line x1="292" y1="45" x2="292" y2="81" class="dsa-node-div"></line>
+                <text x="266" y="67" text-anchor="middle" class="dsa-node-txt">P3</text>
+                <line x1="316" y1="63" x2="346" y2="63" stroke="var(--fcfs)" stroke-width="1.8" marker-end="url(#dsa-arrow)"></line>
+
+                <rect x="352" y="49" width="54" height="28" rx="6" class="dsa-null-box"></rect>
+                <text x="379" y="67" text-anchor="middle" class="dsa-null-txt">nullptr</text>
+              </svg>
+              <p class="guide-mini-note dsa-html-caption">Mỗi <code>Node</code> lưu chỉ số tiến trình đã sắp xếp + con trỏ <code>next</code>; bộ nhớ được giải phóng tự động trong hàm hủy <code>~ReadyQueue()</code>.</p>
+            </div>
+          </div>
+
+          <section class="guide-section">
+            <h3>Tại sao tự cài đặt Merge Sort ổn định (<code>sortByArrival</code>)?</h3>
+            <p>
+              Khi nhiều tiến trình đến cùng thời điểm (ví dụ <code>tie.txt</code> có <code>P1</code> và <code>P2</code> cùng đến tại <code>t = 0</code>), đề bài yêu cầu giữ đúng thứ tự xuất hiện trong tệp. Merge Sort đảm bảo độ phức tạp xấu nhất luôn là <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> nhờ điều kiện so sánh <code>(a.arrival &lt; b.arrival) || (a.arrival == b.arrival &amp;&amp; a.inputIndex &lt; b.inputIndex)</code>.
+            </p>
+          </section>
+
+          <section class="guide-section">
+            <h3>4 Bất biến kiểm chứng tự động (<code>verifySchedule</code>)</h3>
+            <div class="guide-invariants">
+              <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Liên tục &amp; không chồng lấn:</strong> mọi đoạn Gantt nối tiếp khít từ <code>t = 0</code> (<code>s.start == expectedTime</code> và <code>s.end &gt; s.start</code>).</div></div>
+              <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Tôn trọng thời điểm đến:</strong> không tiến trình nào được cấp CPU trước <code>Arrival</code> (<code>s.start ≥ A<sub>i</sub></code>).</div></div>
+              <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Bảo toàn thời lượng CPU:</strong> tổng độ dài mọi đoạn trên Gantt của từng tiến trình đúng bằng <code>Burst</code> ban đầu.</div></div>
+              <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Toàn vẹn công thức thời gian:</strong> <code>WT ≥ 0</code>, <code>RT ≥ 0</code>, <code>RT ≤ WT</code>, <code>TAT == WT + Burst</code> (và <code>RT == WT</code> đối với FCFS).</div></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SLIDE 3: 3 THUẬT TOÁN & CẢI TIẾN RR-HRRN -->
+        <div class="guide-pane" data-guide-pane="2" hidden>
+          <div class="guide-algo-cards">
+            <article class="algo-card is-fcfs">
+              <header><strong>1. FCFS</strong><span>First-Come, First-Served</span></header>
+              <p>Phục vụ theo thứ tự đến và chạy liên tục cho đến khi hoàn thành.</p>
+              <ul>
+                <li><strong>Ưu điểm:</strong> Cài đặt đơn giản, ít đổi ngữ cảnh nhất, không bị đói CPU.</li>
+                <li><strong>Hạn chế:</strong> Dễ mắc <em>Convoy Effect</em> khi tiến trình dài đến trước.</li>
+              </ul>
+            </article>
+
+            <article class="algo-card is-rr">
+              <header><strong>2. Round Robin</strong><span>Chia lát lượng tử q</span></header>
+              <p>Cấp phát tối đa <code>q</code> đơn vị thời gian cho mỗi tiến trình theo vòng tròn <code>ReadyQueue</code>.</p>
+              <ul>
+                <li><strong>Ưu điểm:</strong> Thời gian đáp ứng <code>Avg RT</code> nhanh và công bằng.</li>
+                <li><strong>Hạn chế:</strong> <code>q</code> nhỏ gây nhiều <code>Switches</code> &amp; tăng <code>Avg WT</code>.</li>
+              </ul>
+            </article>
+
+            <article class="algo-card is-imp">
+              <header><strong>3. RR-HRRN (Cải tiến)</strong><span>Highest Response Ratio RR</span></header>
+              <p>Giữ cơ chế chia lát <code>q</code> nhưng chọn tiến trình sẵn sàng có tỷ số đáp ứng động <code>R<sub>i</sub>(t)</code> cao nhất.</p>
+              <ul>
+                <li><strong>Ưu điểm:</strong> Giảm mạnh <code>Avg WT</code> &amp; <code>Switches</code>; có cơ chế <em>Aging</em> chống đói CPU.</li>
+                <li><strong>Đánh đổi:</strong> Cần ước lượng <code>Burst</code>; <code>Avg RT</code> có thể cao hơn RR thuần.</li>
+              </ul>
+            </article>
+          </div>
+
+          <section class="guide-section">
+            <h3>Công thức Tỷ số Đáp ứng Động &amp; Kỹ thuật Tránh Sai số Số thực</h3>
+            <div class="formula-box">
+              <code>R<sub>i</sub>(t) = (W<sub>i</sub>(t) + rem<sub>i</sub>) / rem<sub>i</sub> = 1 + W<sub>i</sub>(t) / rem<sub>i</sub></code>
+              <span>với <code>W<sub>i</sub>(t) = (t − Arrival<sub>i</sub>) − (Burst<sub>i</sub> − rem<sub>i</sub>)</code> là thời gian chờ tích lũy tính đến mốc <code>t</code>, còn <code>rem<sub>i</sub></code> là thời lượng CPU còn lại.</span>
+              <span class="formula-tech">Trong <code>isBetterHRRN()</code>: thay vì chia số thực dễ sai số dấu phẩy động, chương trình <strong>nhân chéo</strong> <code>waitA × remB &gt; waitB × remA</code> (và ưu tiên <code>rem</code> nhỏ hơn → <code>Arrival</code> nhỏ hơn → <code>inputIndex</code> nhỏ hơn khi bằng nhau).</span>
+            </div>
+          </section>
+
+          <div class="guide-lead-grid">
+            <div class="guide-card">
+              <h3>Giả mã RR-HRRN (tóm tắt từ <code>main.cpp</code>)</h3>
+              <pre class="guide-code sleek-scroll">sorted ← mergeSortByArrival(processes)
+t ← 0; done ← 0; ready ← ∅
+while done &lt; n:
+  if ready is empty:
+    if t &lt; next.arrival:
+      log IDLE(t → next.arrival); t ← next.arrival
+    push all processes with arrival ≤ t into ready
+  cur ← argmax_{p ∈ ready} (1 + W_p(t) / rem_p)
+  run ← min(q, rem[cur])
+  log Gantt(cur, t → t + run); t ← t + run
+  rem[cur] ← rem[cur] − run
+  push newly arrived (arrival ≤ t) into ready
+  if rem[cur] &gt; 0: push cur back into ready
+  else: done++; completion[cur] ← t</pre>
+            </div>
+
+            <div class="guide-card">
+              <h3>Ví dụ vấn đáp nhanh: <code>sample.txt</code> (q = 2)</h3>
+              <p class="guide-mini-note">Đầu vào: <code>P1 (A=0, B=5)</code> và <code>P2 (A=1, B=2)</code>.</p>
+              <ul class="guide-step-list">
+                <li><strong>FCFS:</strong> <code>P1</code> chạy <code>0→5</code>, <code>P2</code> phải chờ từ <code>1→5</code> rồi chạy <code>5→7</code>. <code>Avg WT = (0 + 4) / 2 = 2.00</code>.</li>
+                <li><strong>Round Robin:</strong> <code>t=0→2</code> chạy <code>P1</code> (<code>P2</code> đến lúc <code>t=1</code> vào hàng đợi trước khi <code>P1</code> quay lại); <code>t=2→4</code> chạy <code>P2</code> (xong!); <code>t=4→7</code> chạy tiếp <code>P1</code>. <code>Avg WT = (2 + 1) / 2 = 1.50</code>, <code>Avg RT = (0 + 1) / 2 = 0.50</code>.</li>
+                <li><strong>RR-HRRN:</strong> tại <code>t=2</code>, <code>R(P2) = 1 + 1/2 = 1.50 &gt; R(P1) = 1 + 0/3 = 1.00</code> → chọn <code>P2</code> chạy xong trước, đạt <code>Avg WT = 1.50</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <section class="guide-section">
+            <h3>Độ phức tạp Thuật toán (<code>n</code> tiến trình, <code>D = ∑ ⌈B<sub>i</sub> / q⌉</code> lượt cấp phát)</h3>
+            <div class="guide-table-wrap">
+              <table class="guide-table">
+                <thead>
+                  <tr>
+                    <th>Thuật toán</th>
+                    <th>Cấu trúc dữ liệu chính</th>
+                    <th>Thời gian</th>
+                    <th>Bộ nhớ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>FCFS</strong></td>
+                    <td>Mảng động + Merge Sort ổn định tự cài đặt</td>
+                    <td><code>O(n log n)</code></td>
+                    <td><code>O(n)</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Round Robin</strong></td>
+                    <td><code>ReadyQueue</code> (danh sách liên kết <code>O(1)</code>)</td>
+                    <td><code>O(n log n + D)</code></td>
+                    <td><code>O(n + D)</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>RR-HRRN (Cải tiến)</strong></td>
+                    <td>Danh sách sẵn sàng + nhân chéo tỷ số <code>R(t)</code></td>
+                    <td><code>O(n log n + D·n)</code></td>
+                    <td><code>O(n + D)</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- SLIDE 4: KIỂM THỬ & BẢNG BENCHMARK TƯƠNG TÁC -->
+        <div class="guide-pane" data-guide-pane="3" hidden>
+          <section class="guide-section">
+            <h3>Bảng đối chiếu thực tế 10 bộ dữ liệu (khớp 100% <code>main.exe --test</code>)</h3>
+            <p class="guide-mini-note">Bấm nút <strong>Xem ↗</strong> ở bất kỳ dòng nào để đóng thuyết minh và trình diễn ngay biểu đồ của bộ dữ liệu đó.</p>
+            <div class="guide-table-wrap">
+              <table class="guide-table guide-bench-table">
+                <thead>
+                  <tr>
+                    <th>Bộ dữ liệu</th>
+                    <th>n</th>
+                    <th>q</th>
+                    <th>FCFS WT</th>
+                    <th>RR WT</th>
+                    <th>RR-HRRN WT</th>
+                    <th>MaxWT (R/I)</th>
+                    <th>Sw (R/I)</th>
+                    <th>Trình diễn</th>
+                  </tr>
+                </thead>
+                <tbody id="guide-bench-tbody">
+                  <!-- Populated live from Scheduler so values are guaranteed 100% consistent -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="guide-lead-grid">
+            <div class="guide-card guide-card-win">
+              <h3>✓ Khi nào cải tiến RR-HRRN hiệu quả rõ rệt?</h3>
+              <ul class="guide-list">
+                <li><strong>Tiến trình ngắn – dài xen kẽ (<code>interleaved.txt</code>):</strong> giảm <code>Avg WT</code> tới <strong>65,1%</strong> so với FCFS (<code>43.0 → 15.0</code>) và <strong>37,8%</strong> so với RR (<code>24.1 → 15.0</code>), đồng thời giảm <strong>53,8%</strong> context switches.</li>
+                <li><strong>Tải lớn hỗn hợp (<code>cpu10 / cpu100 / cpu1000</code>):</strong> giảm <code>Avg WT</code> <strong>20,6%–31,5%</strong> so với FCFS và <strong>43,2%–48,6%</strong> so với RR; giảm <strong>66%–70%</strong> số lần đổi tiến trình.</li>
+                <li><strong>Chống đói CPU (<code>starvation_stress.txt</code>):</strong> tiến trình dài <code>LONG1 (B=28)</code> vẫn được phục vụ nhờ hệ số aging <code>W<sub>i</sub>(t)</code>, giữ <code>Max WT = 54</code> thấp hơn cả RR (<code>60</code>).</li>
+              </ul>
+            </div>
+
+            <div class="guide-card guide-card-tradeoff">
+              <h3>△ Khi nào cải tiến chưa vượt trội / cần đánh đổi?</h3>
+              <ul class="guide-list">
+                <li><strong>Thời lượng chạy bằng nhau (<code>equal_burst.txt</code>):</strong> 8 tiến trình cùng <code>A=0, B=10</code> → RR-HRRN (<code>36.5</code>) chưa tốt hơn FCFS (<code>35.0</code>), dù vẫn vượt xa RR thuần (<code>63.0</code>).</li>
+                <li><strong>Đánh đổi thời gian đáp ứng trên tải lớn:</strong> trên <code>cpu100</code> và <code>cpu1000</code>, <code>Avg RT</code> của RR-HRRN cao hơn RR thuần vì ưu tiên chạy xong tiến trình ngắn trước thay vì xoay vòng đều.</li>
+                <li><strong>Điều kiện áp dụng thực tế:</strong> yêu cầu biết hoặc ước lượng trước thời lượng CPU (<code>Burst</code>), và độ phức tạp chọn mỗi lượt là <code>O(n)</code> thay vì <code>O(1)</code> như hàng đợi FIFO.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn-outline-sm" id="btn-guide-prev">← Phần trước</button>
+        <span class="guide-step-counter" id="guide-step-counter">Phần 1 / 4 · Đề bài &amp; Quy ước</span>
+        <button type="button" class="btn-outline-sm" id="btn-guide-next">Phần tiếp →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script defer src="web/js/ambient.js"></script>
+  <script defer src="web/js/datasets.js"></script>
+  <script defer src="web/js/scheduler.js"></script>
+  <script defer src="web/js/charts.js"></script>
+  <script defer src="web/js/app.js"></script>
+</body>
+</html>
