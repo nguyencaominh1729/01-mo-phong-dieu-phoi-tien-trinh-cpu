@@ -40,7 +40,7 @@ Toàn bộ chương trình lõi được viết **thuần C++, đơn giản, d�
 ├── index.html                      # Trang web thuyết trình tương tác (chạy offline & GitHub Pages)
 ├── web/
 │   ├── css/                        # Giao diện Sáng/Tối, biểu đồ & phông chữ
-│   └── js/                         # Bộ mô phỏng JS khớp 100% main.cpp, 5 biểu đồ SVG, nền PCB 60fps
+│   └── js/                         # Bộ mô phỏng JS khớp 100% main.cpp & 5 biểu đồ SVG tương tác
 ├── main.cpp
 ├── 01_CPU/                         
 │   ├── sample.txt, single.txt, tie.txt, idle.txt
