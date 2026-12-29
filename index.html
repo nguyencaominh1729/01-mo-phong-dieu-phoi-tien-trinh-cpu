@@ -241,19 +241,22 @@
         <div class="guide-page">
           <!-- 4-Slide Clean Presentation Deck Shell -->
           <div class="guide-deck-shell">
-            <div class="guide-tabs-bar" role="tablist" aria-label="Nội dung thuyết trình đề tài">
-              <button type="button" role="tab" class="guide-tab" id="gtab-overview" data-guide-tab="0" aria-selected="true">
-                <span class="gtab-num">01</span> Đề bài &amp; Quy ước
-              </button>
-              <button type="button" role="tab" class="guide-tab" id="gtab-dsa" data-guide-tab="1" aria-selected="false" tabindex="-1">
-                <span class="gtab-num">02</span> Kiến trúc C++ &amp; CTDL
-              </button>
-              <button type="button" role="tab" class="guide-tab" id="gtab-algos" data-guide-tab="2" aria-selected="false" tabindex="-1">
-                <span class="gtab-num">03</span> 3 Thuật toán &amp; RR-HRRN
-              </button>
-              <button type="button" role="tab" class="guide-tab" id="gtab-bench" data-guide-tab="3" aria-selected="false" tabindex="-1">
-                <span class="gtab-num">04</span> Benchmark &amp; Đánh giá
-              </button>
+            <div class="guide-tabs-bar">
+              <div class="guide-tabs-dock" id="guide-tabs-dock" role="tablist" aria-label="Nội dung thuyết trình đề tài">
+                <span class="guide-tab-glider" id="guide-tab-glider" aria-hidden="true"></span>
+                <button type="button" role="tab" class="guide-tab" id="gtab-overview" data-guide-tab="0" aria-selected="true">
+                  <span class="gtab-num">01</span> Đề bài &amp; Quy ước
+                </button>
+                <button type="button" role="tab" class="guide-tab" id="gtab-dsa" data-guide-tab="1" aria-selected="false" tabindex="-1">
+                  <span class="gtab-num">02</span> Kiến trúc C++ &amp; CTDL
+                </button>
+                <button type="button" role="tab" class="guide-tab" id="gtab-algos" data-guide-tab="2" aria-selected="false" tabindex="-1">
+                  <span class="gtab-num">03</span> 3 Thuật toán &amp; RR-HRRN
+                </button>
+                <button type="button" role="tab" class="guide-tab" id="gtab-bench" data-guide-tab="3" aria-selected="false" tabindex="-1">
+                  <span class="gtab-num">04</span> Benchmark &amp; Đánh giá
+                </button>
+              </div>
             </div>
 
             <div class="guide-deck-body" id="guide-deck-body">
@@ -398,22 +401,24 @@
                   </div>
                 </div>
 
-                <section class="guide-section">
-                  <h3>Tại sao tự cài đặt Merge Sort ổn định (<code>sortByArrival</code>)?</h3>
-                  <p>
-                    Khi nhiều tiến trình đến cùng thời điểm (ví dụ <code>tie.txt</code> có <code>P1</code> và <code>P2</code> cùng đến tại <code>t = 0</code>), đề bài yêu cầu giữ đúng thứ tự xuất hiện trong tệp. Merge Sort đảm bảo độ phức tạp xấu nhất luôn là <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> nhờ điều kiện so sánh <code>(a.arrival &lt; b.arrival) || (a.arrival == b.arrival &amp;&amp; a.inputIndex &lt; b.inputIndex)</code>.
-                  </p>
-                </section>
+                <div class="guide-s2-bottom">
+                  <section class="guide-card">
+                    <h3>Tại sao tự cài đặt Merge Sort ổn định (<code>sortByArrival</code>)?</h3>
+                    <p>
+                      Khi nhiều tiến trình đến cùng thời điểm (ví dụ <code>tie.txt</code> có <code>P1</code> và <code>P2</code> cùng đến tại <code>t = 0</code>), đề bài yêu cầu giữ đúng thứ tự xuất hiện trong tệp. Merge Sort đảm bảo độ phức tạp xấu nhất luôn là <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> nhờ điều kiện so sánh <code>(a.arrival &lt; b.arrival) || (a.arrival == b.arrival &amp;&amp; a.inputIndex &lt; b.inputIndex)</code>.
+                    </p>
+                  </section>
 
-                <section class="guide-section">
-                  <h3>4 Bất biến kiểm chứng tự động (<code>verifySchedule</code>)</h3>
-                  <div class="guide-invariants">
-                    <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Liên tục &amp; không chồng lấn:</strong> mọi đoạn Gantt nối tiếp khít từ <code>t = 0</code> (<code>s.start == expectedTime</code> và <code>s.end &gt; s.start</code>).</div></div>
-                    <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Tôn trọng thời điểm đến:</strong> không tiến trình nào được cấp CPU trước <code>Arrival</code> (<code>s.start ≥ A<sub>i</sub></code>).</div></div>
-                    <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Bảo toàn thời lượng CPU:</strong> tổng độ dài mọi đoạn trên Gantt của từng tiến trình đúng bằng <code>Burst</code> ban đầu.</div></div>
-                    <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Toàn vẹn công thức thời gian:</strong> <code>WT ≥ 0</code>, <code>RT ≥ 0</code>, <code>RT ≤ WT</code>, <code>TAT == WT + Burst</code> (và <code>RT == WT</code> đối với FCFS).</div></div>
-                  </div>
-                </section>
+                  <section class="guide-card">
+                    <h3>4 Bất biến kiểm chứng tự động (<code>verifySchedule</code>)</h3>
+                    <div class="guide-invariants">
+                      <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Liên tục &amp; không chồng lấn:</strong> mọi đoạn Gantt nối tiếp khít từ <code>t = 0</code> (<code>s.start == expectedTime</code> và <code>s.end &gt; s.start</code>).</div></div>
+                      <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Tôn trọng thời điểm đến:</strong> không tiến trình nào được cấp CPU trước <code>Arrival</code> (<code>s.start ≥ A<sub>i</sub></code>).</div></div>
+                      <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Bảo toàn thời lượng CPU:</strong> tổng độ dài mọi đoạn trên Gantt của từng tiến trình đúng bằng <code>Burst</code> ban đầu.</div></div>
+                      <div class="inv-item"><span class="inv-check">✓</span><div class="inv-text"><strong>Toàn vẹn công thức thời gian:</strong> <code>WT ≥ 0</code>, <code>RT ≥ 0</code>, <code>RT ≤ WT</code>, <code>TAT == WT + Burst</code> (và <code>RT == WT</code> đối với FCFS).</div></div>
+                    </div>
+                  </section>
+                </div>
               </div>
 
               <!-- CHƯƠNG 3: 3 THUẬT TOÁN & CẢI TIẾN RR-HRRN -->
@@ -448,15 +453,17 @@
                 </div>
 
                 <section class="guide-section">
-                  <h3>Công thức Tỷ số Đáp ứng Động &amp; Kỹ thuật Tránh Sai số Số thực</h3>
                   <div class="formula-box">
-                    <code>R<sub>i</sub>(t) = (W<sub>i</sub>(t) + rem<sub>i</sub>) / rem<sub>i</sub> = 1 + W<sub>i</sub>(t) / rem<sub>i</sub></code>
-                    <span>với <code>W<sub>i</sub>(t) = (t − Arrival<sub>i</sub>) − (Burst<sub>i</sub> − rem<sub>i</sub>)</code> là thời gian chờ tích lũy tính đến mốc <code>t</code>, còn <code>rem<sub>i</sub></code> là thời lượng CPU còn lại.</span>
+                    <div class="formula-main-row">
+                      <span class="formula-badge">Tỷ số đáp ứng động</span>
+                      <code>R<sub>i</sub>(t) = (W<sub>i</sub>(t) + rem<sub>i</sub>) / rem<sub>i</sub> = 1 + W<sub>i</sub>(t) / rem<sub>i</sub></code>
+                      <span class="formula-def">với <code>W<sub>i</sub>(t) = (t − Arrival<sub>i</sub>) − (Burst<sub>i</sub> − rem<sub>i</sub>)</code> là thời gian chờ tích lũy tính đến mốc <code>t</code>, còn <code>rem<sub>i</sub></code> là thời lượng CPU còn lại.</span>
+                    </div>
                     <span class="formula-tech">Trong <code>isBetterHRRN()</code>: thay vì chia số thực dễ sai số dấu phẩy động, chương trình <strong>nhân chéo số nguyên 64-bit</strong> <code>waitA × remB &gt; waitB × remA</code> (khi bằng nhau ưu tiên: <code>rem</code> nhỏ hơn → <code>Arrival</code> sớm hơn → <code>inputIndex</code> nhỏ hơn).</span>
                   </div>
                 </section>
 
-                <div class="guide-lead-grid">
+                <div class="guide-s3-bottom">
                   <div class="guide-card">
                     <h3>Giả mã RR-HRRN (tóm tắt từ <code>main.cpp</code>)</h3>
                     <pre class="guide-code sleek-scroll">sorted ← mergeSortByArrival(processes)
@@ -475,55 +482,56 @@ while done &lt; n:
   else: done++; completion[cur] ← t</pre>
                   </div>
 
-                  <div class="guide-card">
-                    <h3>Ví dụ từng bước trên <code>sample.txt</code> (q = 2)</h3>
-                    <p class="guide-mini-note">Đầu vào: <code>P1 (A=0, B=5)</code> và <code>P2 (A=1, B=2)</code>.</p>
-                    <ul class="guide-step-list">
-                      <li><strong>FCFS:</strong> <code>P1</code> chạy <code>0→5</code>, <code>P2</code> phải chờ từ <code>1→5</code> rồi chạy <code>5→7</code>. <code>Avg WT = (0 + 4) / 2 = 2.000</code>.</li>
-                      <li><strong>Round Robin:</strong> <code>t=0→2</code> chạy <code>P1</code> (<code>P2</code> đến lúc <code>t=1</code> vào hàng đợi trước khi <code>P1</code> quay lại); <code>t=2→4</code> chạy <code>P2</code> (xong!); <code>t=4→7</code> chạy tiếp <code>P1</code>. <code>Avg WT = (2 + 1) / 2 = 1.500</code>, <code>Avg RT = (0 + 1) / 2 = 0.500</code>.</li>
-                      <li><strong>RR-HRRN:</strong> tại <code>t=2</code>, <code>R(P2) = 1 + 1/2 = 1.50 &gt; R(P1) = 1 + 0/3 = 1.00</code> → chọn <code>P2</code> chạy xong trước, đạt <code>Avg WT = 1.500</code>.</li>
-                    </ul>
-                    <div class="guide-card-foot">
-                      <button type="button" class="bench-jump-btn" data-guide-jump-ds="sample">Mở sample.txt trên Biểu đồ ↗</button>
+                  <div class="guide-s3-right">
+                    <div class="guide-card">
+                      <div class="guide-card-head-row">
+                        <h3>Ví dụ từng bước trên <code>sample.txt</code> (<code>q = 2</code> · <code>P1(0,5)</code>, <code>P2(1,2)</code>)</h3>
+                        <button type="button" class="bench-jump-btn" data-guide-jump-ds="sample">Mở sample.txt ↗</button>
+                      </div>
+                      <ul class="guide-step-list">
+                        <li><strong>FCFS:</strong> <code>P1</code> chạy <code>0→5</code>, <code>P2</code> chờ <code>1→5</code> rồi chạy <code>5→7</code> → <code>Avg WT = (0 + 4) / 2 = 2.000</code>.</li>
+                        <li><strong>Round Robin:</strong> <code>0→2</code> chạy <code>P1</code> (<code>P2</code> đến lúc <code>t=1</code> vào hàng đợi trước khi <code>P1</code> quay lại); <code>2→4</code> chạy <code>P2</code> (xong); <code>4→7</code> chạy tiếp <code>P1</code> → <code>Avg WT = 1.500</code>, <code>Avg RT = 0.500</code>.</li>
+                        <li><strong>RR-HRRN:</strong> tại <code>t=2</code>, <code>R(P2) = 1 + 1/2 = 1.50 &gt; R(P1) = 1 + 0/3 = 1.00</code> → chọn <code>P2</code> chạy xong trước, đạt <code>Avg WT = 1.500</code>.</li>
+                      </ul>
                     </div>
+
+                    <section class="guide-card">
+                      <h3>Độ phức tạp Thuật toán (<code>n</code> tiến trình, <code>D = ∑ ⌈B<sub>i</sub> / q⌉</code> lượt cấp phát)</h3>
+                      <div class="guide-table-wrap">
+                        <table class="guide-table guide-compact-table">
+                          <thead>
+                            <tr>
+                              <th>Thuật toán</th>
+                              <th>Cấu trúc dữ liệu chính</th>
+                              <th>Thời gian</th>
+                              <th>Bộ nhớ</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td><strong>FCFS</strong></td>
+                              <td>Mảng động + Merge Sort ổn định tự cài đặt</td>
+                              <td><code>O(n log n)</code></td>
+                              <td><code>O(n)</code></td>
+                            </tr>
+                            <tr>
+                              <td><strong>Round Robin</strong></td>
+                              <td><code>ReadyQueue</code> (danh sách liên kết <code>O(1)</code>)</td>
+                              <td><code>O(n log n + D)</code></td>
+                              <td><code>O(n + D)</code></td>
+                            </tr>
+                            <tr>
+                              <td><strong>RR-HRRN</strong></td>
+                              <td>Danh sách sẵn sàng + nhân chéo tỷ số <code>R(t)</code></td>
+                              <td><code>O(n log n + D·n)</code></td>
+                              <td><code>O(n + D)</code></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
                   </div>
                 </div>
-
-                <section class="guide-section">
-                  <h3>Độ phức tạp Thuật toán (<code>n</code> tiến trình, <code>D = ∑ ⌈B<sub>i</sub> / q⌉</code> lượt cấp phát)</h3>
-                  <div class="guide-table-wrap">
-                    <table class="guide-table">
-                      <thead>
-                        <tr>
-                          <th>Thuật toán</th>
-                          <th>Cấu trúc dữ liệu chính</th>
-                          <th>Độ phức tạp Thời gian</th>
-                          <th>Độ phức tạp Bộ nhớ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td><strong>FCFS</strong></td>
-                          <td>Mảng động + Merge Sort ổn định tự cài đặt</td>
-                          <td><code>O(n log n)</code></td>
-                          <td><code>O(n)</code></td>
-                        </tr>
-                        <tr>
-                          <td><strong>Round Robin</strong></td>
-                          <td><code>ReadyQueue</code> (danh sách liên kết <code>O(1)</code>)</td>
-                          <td><code>O(n log n + D)</code></td>
-                          <td><code>O(n + D)</code></td>
-                        </tr>
-                        <tr>
-                          <td><strong>RR-HRRN (Cải tiến)</strong></td>
-                          <td>Danh sách sẵn sàng + nhân chéo tỷ số <code>R(t)</code></td>
-                          <td><code>O(n log n + D·n)</code></td>
-                          <td><code>O(n + D)</code></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
               </div>
 
               <!-- CHƯƠNG 4: BENCHMARK & ĐÁNH GIÁ -->

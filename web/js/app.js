@@ -267,6 +267,7 @@
 
     if (tabKey === 'guide') {
       buildGuideBenchmarkTable();
+      requestAnimationFrame(() => updateGuideGlider(true));
     } else if (tabKey === 'charts') {
       renderUnifiedStage('none');
     } else if (tabKey === 'history') {
@@ -324,8 +325,40 @@
     appState.guide.benchBuilt = true;
   }
 
-  function activateGuideChapter(idx, focusTab) {
+  function updateGuideGlider(instant) {
+    const dock = $('guide-tabs-dock');
+    const glider = $('guide-tab-glider');
+    if (!dock || !glider) return;
+
+    const tabs = Array.from(dock.querySelectorAll('.guide-tab[data-guide-tab]'));
+    const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (!activeTab) return;
+
+    const firstTop = tabs[0].offsetTop;
+    const wrapped = tabs.some((t) => Math.abs(t.offsetTop - firstTop) > 6);
+    dock.classList.toggle('is-wrapped', wrapped);
+    if (wrapped || activeTab.offsetWidth === 0) {
+      glider.style.width = '0px';
+      glider.style.transform = 'none';
+      glider.classList.remove('is-ready');
+      return;
+    }
+
+    if (instant) glider.classList.add('no-anim');
+    glider.style.width = `${activeTab.offsetWidth}px`;
+    glider.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
+    glider.classList.add('is-ready');
+    if (instant) {
+      void glider.offsetWidth;
+      glider.classList.remove('no-anim');
+    }
+  }
+
+  function activateGuideChapter(idx, focusTab, opts) {
+    const prevIdx = appState.guide.chapterIdx;
     const clamped = Math.max(0, Math.min(GUIDE_CHAPTER_TITLES.length - 1, idx));
+    const changed = clamped !== prevIdx && !(opts && opts.instant);
+    const direction = clamped >= prevIdx ? 'anim-forward' : 'anim-backward';
     appState.guide.chapterIdx = clamped;
     if (clamped === 3) buildGuideBenchmarkTable();
 
@@ -337,9 +370,12 @@
       t.tabIndex = active ? 0 : -1;
       if (active && focusTab) t.focus();
     });
+    updateGuideGlider(Boolean(opts && opts.instant));
 
     panel.querySelectorAll('.guide-pane[data-guide-pane]').forEach((pane) => {
-      pane.hidden = Number(pane.dataset.guidePane) !== clamped;
+      const isShow = Number(pane.dataset.guidePane) === clamped;
+      pane.hidden = !isShow;
+      if (isShow && changed) triggerPanelAnim(pane, direction);
     });
 
     const counter = $('guide-step-counter');
@@ -1737,23 +1773,52 @@
       showToast('Đã xóa toàn bộ lịch sử mô phỏng.');
     });
 
-    // ResizeObserver for spring-gliding top pills
+    // ResizeObserver for spring-gliding top pills & Thuyết trình chapter pills
     const tablist = $('main-pill-tablist');
-    if (typeof ResizeObserver !== 'undefined' && tablist) {
-      const ro = new ResizeObserver(() => updatePillGlider(true));
-      ro.observe(tablist);
+    const guideDock = $('guide-tabs-dock');
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        updatePillGlider(true);
+        updateGuideGlider(true);
+      });
+      if (tablist) ro.observe(tablist);
+      if (guideDock) ro.observe(guideDock);
     }
-    window.addEventListener('resize', () => updatePillGlider(true), { passive: true });
+    window.addEventListener('resize', () => {
+      updatePillGlider(true);
+      updateGuideGlider(true);
+    }, { passive: true });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => updatePillGlider(true));
+      document.fonts.ready.then(() => {
+        updatePillGlider(true);
+        updateGuideGlider(true);
+      });
     }
 
+    // Keyboard ← / → slide navigation on Thuyết trình tab (when not typing in a field)
+    document.addEventListener('keydown', (e) => {
+      if (appState.activeTab !== 'guide') return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.target && e.target.closest && e.target.closest('[role="tablist"]')) return;
+      if (e.key === 'ArrowRight' && appState.guide.chapterIdx < GUIDE_CHAPTER_TITLES.length - 1) {
+        e.preventDefault();
+        activateGuideChapter(appState.guide.chapterIdx + 1, false);
+      } else if (e.key === 'ArrowLeft' && appState.guide.chapterIdx > 0) {
+        e.preventDefault();
+        activateGuideChapter(appState.guide.chapterIdx - 1, false);
+      }
+    });
+
     // Initialize Guide Chapter 1 + Pre-build Unified Stage silently so switching to Biểu đồ is instant
-    activateGuideChapter(0, false);
+    activateGuideChapter(0, false, { instant: true });
     buildGuideBenchmarkTable();
     selectPresetDataset('sample', null, { anim: 'none' });
     activateTab('guide', false);
-    requestAnimationFrame(() => updatePillGlider(true));
+    requestAnimationFrame(() => {
+      updatePillGlider(true);
+      updateGuideGlider(true);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
