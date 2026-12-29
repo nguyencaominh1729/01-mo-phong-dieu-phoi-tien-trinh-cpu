@@ -324,7 +324,7 @@
     for (let i = 0; i < rawTicks.length; i++) {
       const t = rawTicks[i];
       if (t <= viewStart || t >= viewEnd) continue;
-      if (xOf(t) - xOf(ticks[ticks.length - 1]) >= 34 && xOf(viewEnd) - xOf(t) >= 34) {
+      if (xOf(t) - xOf(ticks[ticks.length - 1]) >= 48 && xOf(viewEnd) - xOf(t) >= 48) {
         ticks.push(t);
       }
     }
