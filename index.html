@@ -336,7 +336,7 @@
                 <section class="guide-section">
                   <h3>Luồng xử lý tổng thể trong <code>main.cpp</code></h3>
                   <div class="guide-pipeline">
-                    <div class="pipe-step"><span class="pipe-num">1</span><strong>Đọc &amp; Kiểm lỗi</strong><small>Chặn trùng PID, A &lt; 0, B ≤ 0, q ≤ 0</small></div>
+                    <div class="pipe-step"><span class="pipe-num">1</span><strong>Đọc, Lưu &amp; Kiểm lỗi</strong><small>Chặn trùng PID, A&lt;0, B≤0, q≤0</small></div>
                     <span class="pipe-arrow" aria-hidden="true">→</span>
                     <div class="pipe-step"><span class="pipe-num">2</span><strong>Merge Sort ổn định</strong><small>Sắp xếp theo Arrival + inputIndex</small></div>
                     <span class="pipe-arrow" aria-hidden="true">→</span>
@@ -352,7 +352,7 @@
                   <div class="guide-card">
                     <h3>Kiến trúc thuần C++ trong 1 tệp <code>main.cpp</code></h3>
                     <p>
-                      Toàn bộ chương trình viết thuần C++ chuẩn trong duy nhất tệp <code>main.cpp</code> (1.474 dòng, chia 7 phân vùng rõ ràng), chỉ sử dụng đúng 6 thư viện chuẩn: <code>&lt;iostream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;iomanip&gt;</code>, <code>&lt;string&gt;</code>, <code>&lt;vector&gt;</code>, <code>&lt;limits&gt;</code> — không phụ thuộc thư viện ngoài hay API hệ điều hành.
+                      Toàn bộ chương trình viết thuần C++ chuẩn trong duy nhất tệp <code>main.cpp</code> (1.534 dòng, chia 7 phân vùng rõ ràng), chỉ sử dụng đúng 6 thư viện chuẩn: <code>&lt;iostream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;iomanip&gt;</code>, <code>&lt;string&gt;</code>, <code>&lt;vector&gt;</code>, <code>&lt;limits&gt;</code> — hỗ trợ đọc, nhập trực tiếp, lưu lại tệp <code>.txt</code> đúng định dạng chuẩn và không phụ thuộc thư viện ngoài hay API hệ điều hành.
                     </p>
                     <div class="guide-struct-tags">
                       <span><code>struct Process</code> (pid, arrival, burst, inputIndex)</span>

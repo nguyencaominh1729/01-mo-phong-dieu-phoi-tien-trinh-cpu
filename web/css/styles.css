@@ -4373,12 +4373,14 @@ svg {
   color: #ffffff;
 }
 
-/* 4-Tab Navigation Strip */
+/* 4-Tab Navigation Strip (Centered) */
 .guide-tabs-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  padding: 0.58rem 1.35rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.62rem 1.35rem;
   background: var(--surface-tint);
   border-bottom: 1px solid var(--border);
 }
