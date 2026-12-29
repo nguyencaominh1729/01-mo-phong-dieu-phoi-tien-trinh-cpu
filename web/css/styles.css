@@ -831,7 +831,15 @@ svg {
 .workspace-root {
   flex: 1 1 auto;
   width: 100%;
+  display: flex;
+  flex-direction: column;
   padding: 0.78rem clamp(1rem, 2.4vw, 2rem) 0.9rem;
+}
+
+#panel-guide:not([hidden]) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .presets-layout {
@@ -4008,8 +4016,10 @@ svg {
    ========================================================================== */
 
 .guide-page {
+  width: 100%;
   max-width: 1368px;
   margin: 0 auto;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
@@ -4116,6 +4126,7 @@ svg {
 }
 
 .guide-deck-shell {
+  flex: 1 1 auto;
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -4126,6 +4137,9 @@ svg {
 }
 
 .guide-deck-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   padding: 0.68rem 1.08rem 0.72rem;
   overflow-x: clip;
 }
@@ -4488,8 +4502,10 @@ svg {
 }
 
 .guide-pane {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 0.54rem;
   will-change: transform, opacity;
 }
@@ -5000,11 +5016,16 @@ svg {
 }
 
 .guide-bench-table td.num,
-.guide-bench-table th:nth-child(n+2):nth-child(-n+8) {
+.guide-bench-table th:nth-child(n+2):nth-child(-n+9) {
   text-align: right;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.guide-bench-table th:nth-child(10),
+.guide-bench-table td:nth-child(10) {
+  text-align: center;
 }
 
 .guide-bench-table td.is-best-cell {
@@ -5036,6 +5057,237 @@ svg {
 @media (min-width: 1081px) {
   .guide-deck-body {
     min-height: 540px;
+  }
+  .guide-pane > .guide-lead-grid,
+  .guide-pane > .guide-s2-bottom,
+  .guide-pane > .guide-s3-bottom {
+    flex: 1 1 auto;
+  }
+  .guide-pane[data-guide-pane="0"] > .guide-lead-grid {
+    flex: 0 1 auto;
+  }
+  .guide-pane[data-guide-pane="0"] .guide-rules-grid {
+    flex: 1 1 auto;
+  }
+  .guide-pane[data-guide-pane="0"] > .guide-section:nth-child(2) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .guide-pane[data-guide-pane="3"] > .guide-lead-grid {
+    flex: 1 1 auto;
+    align-items: stretch;
+  }
+  .guide-pane[data-guide-pane="2"] .guide-code {
+    flex: 1 1 auto;
+  }
+}
+
+/* Balanced moderate expansion for 864p – 919p displays (e.g. 1536x864, 1440x900) */
+@media (min-height: 850px) and (min-width: 1081px) {
+  .guide-tabs-bar {
+    padding: 0.52rem 1.15rem;
+  }
+  .guide-tab {
+    padding: 0.4rem 0.86rem;
+    font-size: 0.825rem;
+  }
+  .guide-deck-body {
+    padding: 0.82rem 1.24rem 0.86rem;
+  }
+  .guide-deck-foot {
+    padding: 0.56rem 1.24rem;
+  }
+  .guide-pane {
+    gap: 0.66rem;
+  }
+  .guide-card {
+    padding: 0.68rem 0.92rem;
+    gap: 0.34rem;
+  }
+  .guide-card h3,
+  .guide-section h3 {
+    font-size: 0.9rem;
+  }
+  .guide-card p,
+  .guide-section p {
+    font-size: 0.825rem;
+    line-height: 1.49;
+  }
+  .guide-kv-list > div {
+    padding: 0.36rem 0.56rem;
+    font-size: 0.785rem;
+  }
+  .rule-box {
+    padding: 0.64rem 0.82rem;
+  }
+  .rule-box > div > strong {
+    font-size: 0.83rem;
+  }
+  .rule-box p {
+    font-size: 0.79rem;
+    line-height: 1.45;
+  }
+  .guide-dsa-svg {
+    max-height: 88px;
+  }
+  .inv-item {
+    padding: 0.54rem 0.7rem;
+    font-size: 0.78rem;
+  }
+  .algo-card {
+    padding: 0.54rem 0.78rem;
+    gap: 0.24rem;
+  }
+  .formula-box {
+    padding: 0.48rem 0.84rem;
+  }
+  .guide-code {
+    padding: 0.54rem 0.76rem;
+    font-size: 0.715rem;
+    line-height: 1.39;
+  }
+  .guide-table {
+    font-size: 0.78rem;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 0.25rem 0.52rem;
+  }
+  .guide-list {
+    font-size: 0.775rem;
+    line-height: 1.42;
+    gap: 0.22rem;
+  }
+}
+
+/* Maximized 1080p desktop window (920px – 1019px viewport height, e.g. 1920x960) */
+@media (min-height: 920px) and (min-width: 1081px) {
+  .guide-deck-body {
+    padding: 0.98rem 1.36rem 1.02rem;
+  }
+  .guide-deck-foot {
+    padding: 0.64rem 1.36rem;
+  }
+  .guide-pane {
+    gap: 0.82rem;
+  }
+  .guide-card {
+    padding: 0.78rem 1.02rem;
+    gap: 0.42rem;
+  }
+  .guide-card h3,
+  .guide-section h3 {
+    font-size: 0.93rem;
+  }
+  .guide-card p,
+  .guide-section p {
+    font-size: 0.845rem;
+    line-height: 1.52;
+  }
+  .guide-kv-list {
+    gap: 0.42rem 0.52rem;
+  }
+  .guide-kv-list > div {
+    padding: 0.42rem 0.62rem;
+    font-size: 0.81rem;
+  }
+  .guide-rules-grid {
+    gap: 0.68rem;
+  }
+  .rule-box {
+    padding: 0.74rem 0.9rem;
+  }
+  .guide-dsa-svg {
+    max-height: 98px;
+  }
+  .inv-item {
+    padding: 0.62rem 0.78rem;
+    font-size: 0.805rem;
+  }
+  .algo-card {
+    padding: 0.64rem 0.86rem;
+    gap: 0.28rem;
+  }
+  .algo-card header strong {
+    font-size: 0.88rem;
+  }
+  .algo-card > p,
+  .algo-card ul {
+    font-size: 0.78rem;
+    line-height: 1.42;
+  }
+  .formula-box {
+    padding: 0.56rem 0.9rem;
+  }
+  .formula-main-row > code {
+    font-size: 0.94rem;
+  }
+  .guide-code {
+    padding: 0.64rem 0.84rem;
+    font-size: 0.74rem;
+    line-height: 1.44;
+  }
+  .guide-step-list {
+    font-size: 0.785rem;
+    line-height: 1.44;
+    gap: 0.26rem;
+  }
+  .guide-table {
+    font-size: 0.805rem;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 0.32rem 0.56rem;
+  }
+  .guide-compact-table th,
+  .guide-compact-table td {
+    padding: 0.28rem 0.48rem;
+    font-size: 0.765rem;
+  }
+  .guide-list {
+    font-size: 0.805rem;
+    line-height: 1.46;
+    gap: 0.28rem;
+  }
+  .bench-jump-btn {
+    padding: 0.16rem 0.54rem;
+    font-size: 0.74rem;
+  }
+}
+
+/* Full-HD 1080p F11 Fullscreen (height >= 1020px) */
+@media (min-height: 1020px) and (min-width: 1081px) {
+  .guide-deck-body {
+    padding: 1.2rem 1.52rem 1.24rem;
+  }
+  .guide-pane {
+    gap: 1.05rem;
+  }
+  .guide-card {
+    padding: 0.96rem 1.18rem;
+    gap: 0.52rem;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 0.46rem 0.64rem;
+    font-size: 0.84rem;
+  }
+  .guide-list {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    gap: 0.42rem;
+  }
+  .guide-code {
+    padding: 0.84rem 0.98rem;
+    font-size: 0.79rem;
+    line-height: 1.56;
+  }
+  .rule-box {
+    padding: 0.92rem 1.04rem;
+  }
+  .inv-item {
+    padding: 0.78rem 0.88rem;
   }
 }
 
