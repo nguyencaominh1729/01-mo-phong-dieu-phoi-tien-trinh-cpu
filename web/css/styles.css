@@ -4025,6 +4025,18 @@ svg {
   gap: 0.7rem;
 }
 
+.guide-page code {
+  white-space: nowrap;
+}
+
+.guide-page p,
+.guide-page li,
+.guide-page .inv-text,
+.guide-page .formula-tech,
+.guide-page .formula-def {
+  text-wrap: pretty;
+}
+
 .guide-hero-card {
   position: relative;
   display: flex;
@@ -5619,6 +5631,11 @@ svg {
   .guide-hero-cta {
     width: 100%;
     min-width: 0;
+  }
+
+  .guide-page code {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .guide-tabs-bar {

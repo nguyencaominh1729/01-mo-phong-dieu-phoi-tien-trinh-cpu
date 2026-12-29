@@ -405,7 +405,7 @@
                   <section class="guide-card">
                     <h3>Tại sao tự cài đặt Merge Sort ổn định (<code>sortByArrival</code>)?</h3>
                     <p>
-                      Khi nhiều tiến trình đến cùng thời điểm (ví dụ <code>tie.txt</code> có <code>P1</code> và <code>P2</code> cùng đến tại <code>t = 0</code>), đề bài yêu cầu giữ đúng thứ tự xuất hiện trong tệp. Merge Sort đảm bảo độ phức tạp xấu nhất luôn là <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> nhờ điều kiện so sánh <code>(a.arrival &lt; b.arrival) || (a.arrival == b.arrival &amp;&amp; a.inputIndex &lt; b.inputIndex)</code>.
+                      Khi nhiều tiến trình đến cùng thời điểm (ví dụ <code>tie.txt</code> có <code>P1</code> và <code>P2</code> cùng đến tại <code>t = 0</code>), đề bài yêu cầu giữ đúng thứ tự xuất hiện trong tệp. Merge Sort đảm bảo độ phức tạp xấu nhất luôn là <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> nhờ điều kiện so sánh <code>a.arrival &lt; b.arrival</code> hoặc <code>a.arrival == b.arrival &amp;&amp; a.inputIndex &lt; b.inputIndex</code>.
                     </p>
                   </section>
 
@@ -459,7 +459,7 @@
                       <code>R<sub>i</sub>(t) = (W<sub>i</sub>(t) + rem<sub>i</sub>) / rem<sub>i</sub> = 1 + W<sub>i</sub>(t) / rem<sub>i</sub></code>
                       <span class="formula-def">với <code>W<sub>i</sub>(t) = (t − Arrival<sub>i</sub>) − (Burst<sub>i</sub> − rem<sub>i</sub>)</code> là thời gian chờ tích lũy tính đến mốc <code>t</code>, còn <code>rem<sub>i</sub></code> là thời lượng CPU còn lại.</span>
                     </div>
-                    <span class="formula-tech">Trong <code>isBetterHRRN()</code>: thay vì chia số thực dễ sai số dấu phẩy động, chương trình <strong>nhân chéo số nguyên 64-bit</strong> <code>waitA × remB &gt; waitB × remA</code> (khi bằng nhau ưu tiên: <code>rem</code> nhỏ hơn → <code>Arrival</code> sớm hơn → <code>inputIndex</code> nhỏ hơn).</span>
+                    <span class="formula-tech">Trong <code>isBetterHRRN()</code>: thay vì chia số thực dễ sai số dấu phẩy động, chương trình <strong>nhân chéo số nguyên 64-bit</strong> <code>waitA × remB &gt; waitB × remA</code> (bằng nhau ưu tiên: <code>rem</code> nhỏ → <code>Arrival</code> sớm → <code>inputIndex</code> nhỏ).</span>
                   </div>
                 </section>
 
@@ -491,7 +491,7 @@ while done &lt; n:
                       <ul class="guide-step-list">
                         <li><strong>FCFS:</strong> <code>P1</code> chạy <code>0→5</code>, <code>P2</code> chờ <code>1→5</code> rồi chạy <code>5→7</code> → <code>Avg WT = (0 + 4) / 2 = 2.000</code>.</li>
                         <li><strong>Round Robin:</strong> <code>0→2</code> chạy <code>P1</code> (<code>P2</code> đến lúc <code>t=1</code> vào hàng đợi trước khi <code>P1</code> quay lại); <code>2→4</code> chạy <code>P2</code> (xong); <code>4→7</code> chạy tiếp <code>P1</code> → <code>Avg WT = 1.500</code>, <code>Avg RT = 0.500</code>.</li>
-                        <li><strong>RR-HRRN:</strong> tại <code>t=2</code>, <code>R(P2) = 1 + 1/2 = 1.50 &gt; R(P1) = 1 + 0/3 = 1.00</code> → chọn <code>P2</code> chạy xong trước, đạt <code>Avg WT = 1.500</code>.</li>
+                        <li><strong>RR-HRRN:</strong> tại <code>t=2</code>, <code>R(P2) = 1 + 1/2 = 1.50</code> &gt; <code>R(P1) = 1 + 0/3 = 1.00</code> → chọn <code>P2</code> chạy xong trước, đạt <code>Avg WT = 1.500</code>.</li>
                       </ul>
                     </div>
 
