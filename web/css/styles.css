@@ -841,7 +841,7 @@ svg {
   align-items: start;
 }
 
-/* UNIFIED LEFT SIDEBAR: Dữ liệu (Mẫu | Tự nhập) + Nhập */
+/* UNIFIED LEFT SIDEBAR: Fixed synchronized dimensions for BOTH Dữ liệu & Nhập */
 .dataset-sidebar {
   min-width: 0;
   background: var(--surface);
@@ -851,7 +851,9 @@ svg {
   box-shadow: var(--shadow-card);
   position: sticky;
   top: 0.9rem;
-  max-height: calc(100dvh - 5.4rem);
+  height: min(746px, calc(100dvh - 5.4rem));
+  min-height: min(746px, calc(100dvh - 5.4rem));
+  max-height: min(746px, calc(100dvh - 5.4rem));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -873,6 +875,24 @@ svg {
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 0.25rem;
+}
+
+.sidebar-input-scroll #custom-form {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sidebar-input-scroll .raw-textarea {
+  height: 182px;
+  resize: none;
+}
+
+.sidebar-input-scroll .editor-actions {
+  margin-top: auto;
+  padding-top: 0.72rem;
+  flex-shrink: 0;
 }
 
 /* 2-Tab Sub-Switcher inside Dữ liệu: Dữ liệu mẫu | Tự nhập */
@@ -3564,7 +3584,7 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 0.38rem;
-  max-height: 290px;
+  max-height: 224px;
   overflow-y: auto;
   padding-right: 0.3rem;
   margin-bottom: 0.62rem;
@@ -4995,12 +5015,10 @@ svg {
 
   .dataset-sidebar {
     position: static;
-    max-height: none;
+    height: 460px;
+    min-height: 460px;
+    max-height: 460px;
     padding: 0.85rem 0.95rem;
-  }
-
-  .dataset-scroll-area {
-    max-height: 280px;
   }
 
   .insight-list,

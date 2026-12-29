@@ -168,7 +168,7 @@
               <path d="M3.5 4.5h5.2a2.3 2.3 0 0 1 2.3 2.3v9.7a1.8 1.8 0 0 0-1.8-1.8H3.5z"></path>
               <path d="M16.5 4.5h-5.2A2.3 2.3 0 0 0 9 6.8v9.7a1.8 1.8 0 0 1 1.8-1.8h5.7z"></path>
             </svg>
-            <span>Thuyết minh</span>
+            <span>Thuyết trình</span>
           </button>
           <button
             type="button"
@@ -230,7 +230,7 @@
     <!-- MAIN 3-PANEL WORKSPACE -->
     <main id="main-workspace" class="workspace-root">
       <!-- ================================================================ -->
-      <!-- PANEL 1: THUYẾT MINH (Full-Page 5-Chapter Interactive Deck)      -->
+      <!-- PANEL 1: THUYẾT TRÌNH (4-Slide Clean Presentation Deck)          -->
       <!-- ================================================================ -->
       <section
         id="panel-guide"
@@ -239,34 +239,9 @@
         class="tab-panel"
       >
         <div class="guide-page">
-          <!-- Executive Hero Banner -->
-          <header class="guide-hero-card">
-            <div class="guide-hero-main">
-              <span class="dialog-kicker">Trường Đại học Thăng Long · Khoa CNTT · Bài tập lớn Cấu trúc Dữ liệu &amp; Giải thuật</span>
-              <h2 class="ts-title guide-hero-title">Đề tài 01: Mô phỏng Điều phối Tiến trình CPU</h2>
-              <p class="guide-hero-desc">
-                Cài đặt thuần C++ trong duy nhất tệp <code>main.cpp</code> đối chiếu <strong>FCFS</strong>, <strong>Round Robin</strong> và thuật toán cải tiến <strong>RR-HRRN</strong> (chia lát lượng tử kết hợp tỷ số đáp ứng động chống đói CPU), đi kèm công cụ trực quan hóa 5 biểu đồ khớp 100% <code>01_CPU/expected.csv</code>.
-              </p>
-              <div class="guide-hero-badges">
-                <span class="hero-badge"><code>main.cpp</code> · 1.474 dòng · 6 thư viện chuẩn</span>
-                <span class="hero-badge is-imp">10/10 bộ hợp lệ + 6/6 ca lỗi PASS</span>
-                <span class="hero-badge is-fcfs">Merge Sort O(n log n) &amp; ReadyQueue O(1)</span>
-                <span class="hero-badge is-rr">RR-HRRN giảm tới 65,1% Avg WT</span>
-              </div>
-            </div>
-            <div class="guide-hero-cta">
-              <button type="button" class="btn-primary guide-cta-btn" id="btn-guide-goto-charts">
-                Mở Biểu đồ tương tác →
-              </button>
-              <button type="button" class="btn-outline guide-cta-sub" data-guide-jump-ds="interleaved">
-                Xem ví dụ nổi bật (interleaved.txt)
-              </button>
-            </div>
-          </header>
-
-          <!-- 5-Chapter Interactive Deck Shell -->
+          <!-- 4-Slide Clean Presentation Deck Shell -->
           <div class="guide-deck-shell">
-            <div class="guide-tabs-bar" role="tablist" aria-label="Các chương thuyết minh đề tài">
+            <div class="guide-tabs-bar" role="tablist" aria-label="Nội dung thuyết trình đề tài">
               <button type="button" role="tab" class="guide-tab" id="gtab-overview" data-guide-tab="0" aria-selected="true">
                 <span class="gtab-num">01</span> Đề bài &amp; Quy ước
               </button>
@@ -278,9 +253,6 @@
               </button>
               <button type="button" role="tab" class="guide-tab" id="gtab-bench" data-guide-tab="3" aria-selected="false" tabindex="-1">
                 <span class="gtab-num">04</span> Benchmark &amp; Đánh giá
-              </button>
-              <button type="button" role="tab" class="guide-tab" id="gtab-qa" data-guide-tab="4" aria-selected="false" tabindex="-1">
-                <span class="gtab-num">05</span> Chạy C++ &amp; Vấn đáp
               </button>
             </div>
 
@@ -346,7 +318,7 @@
                 </section>
 
                 <section class="guide-section">
-                  <h3>Kiểm soát &amp; Từ chối 6 dạng dữ liệu đầu vào không hợp lệ (bấm để xem trực tiếp trên Biểu đồ)</h3>
+                  <h3>Kiểm soát &amp; Từ chối 6 dạng dữ liệu đầu vào không hợp lệ</h3>
                   <div class="guide-err-chips">
                     <button type="button" class="err-jump-chip" data-guide-jump-ds="invalid"><code>invalid.txt</code> · q = 0 ↗</button>
                     <button type="button" class="err-jump-chip" data-guide-jump-ds="err_neg_quantum"><code>err_neg_quantum.txt</code> · q &lt; 0 ↗</button>
@@ -557,8 +529,7 @@ while done &lt; n:
               <!-- CHƯƠNG 4: BENCHMARK & ĐÁNH GIÁ -->
               <div class="guide-pane" data-guide-pane="3" hidden>
                 <section class="guide-section">
-                  <h3>Bảng đối chiếu thực tế 10 bộ dữ liệu (tính trực tiếp, khớp 100% <code>main.exe --test</code>)</h3>
-                  <p class="guide-mini-note">Bấm nút <strong>Xem ↗</strong> ở bất kỳ dòng nào để chuyển thẳng sang Tab <strong>Biểu đồ</strong> và trình diễn ngay bộ dữ liệu đó.</p>
+                  <h3>Bảng đối chiếu thực tế 10 bộ dữ liệu (<code>main.exe --test</code>)</h3>
                   <div class="guide-table-wrap">
                     <table class="guide-table guide-bench-table">
                       <thead>
@@ -600,91 +571,11 @@ while done &lt; n:
                   </div>
                 </div>
               </div>
-
-              <!-- CHƯƠNG 5: CHẠY C++ & CÂU HỎI VẤN ĐÁP -->
-              <div class="guide-pane" data-guide-pane="4" hidden>
-                <div class="guide-lead-grid">
-                  <div class="guide-card">
-                    <h3>Biên dịch &amp; Chạy trực tiếp chương trình C++ (<code>main.cpp</code>)</h3>
-                    <p class="guide-mini-note">Chạy được trên <code>g++</code>, Dev-C++, Code::Blocks hoặc VS Code với chuẩn C++11 trở lên, không cần cài thư viện ngoài.</p>
-                    <div class="cmd-list">
-                      <div class="cmd-row">
-                        <div>
-                          <span class="cmd-lbl">1. Biên dịch với đầy đủ cảnh báo</span>
-                          <code>g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o main.exe</code>
-                        </div>
-                        <button type="button" class="btn-copy-cmd" data-copy-cmd="g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o main.exe">Sao chép</button>
-                      </div>
-                      <div class="cmd-row">
-                        <div>
-                          <span class="cmd-lbl">2. Chạy kiểm thử toàn bộ 16 bộ dữ liệu &amp; expected.csv</span>
-                          <code>.\main.exe --test</code>
-                        </div>
-                        <button type="button" class="btn-copy-cmd" data-copy-cmd=".\main.exe --test">Sao chép</button>
-                      </div>
-                      <div class="cmd-row">
-                        <div>
-                          <span class="cmd-lbl">3. Chạy Menu tương tác khi bảo vệ</span>
-                          <code>.\main.exe</code>
-                        </div>
-                        <button type="button" class="btn-copy-cmd" data-copy-cmd=".\main.exe">Sao chép</button>
-                      </div>
-                      <div class="cmd-row">
-                        <div>
-                          <span class="cmd-lbl">4. Phân tích chi tiết 1 tệp dữ liệu cụ thể</span>
-                          <code>.\main.exe --file tests/custom_cases/interleaved.txt</code>
-                        </div>
-                        <button type="button" class="btn-copy-cmd" data-copy-cmd=".\main.exe --file tests/custom_cases/interleaved.txt">Sao chép</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="guide-card guide-card-accent">
-                    <h3>Gợi ý kịch bản trình diễn nhanh (3 phút)</h3>
-                    <ol class="guide-script-list">
-                      <li><strong>Mở đầu (30s):</strong> Trình bày bài toán <em>Convoy Effect</em> &amp; 4 quy ước ở Chương 01, nhấn thử 1 ca lỗi (<code>invalid.txt</code>) chứng minh hệ thống kiểm lỗi đầu vào.</li>
-                      <li><strong>Cấu trúc dữ liệu (45s):</strong> Nêu ngắn gọn <code>ReadyQueue</code> danh sách liên kết <code>O(1)</code>, Merge Sort ổn định và 4 bất biến <code>verifySchedule</code> ở Chương 02.</li>
-                      <li><strong>Demo trực tiếp trên Tab Biểu đồ (60s):</strong> Mở <code>interleaved.txt</code> → bấm chip <strong>S1</strong> trên Biểu đồ Gantt để chỉ ra vùng chờ <code>Chờ 29</code> của FCFS so với <code>Chờ 3</code> của RR/RR-HRRN → lướt sang Biểu đồ 2 &amp; 3 đổi lượng tử <code>q</code>.</li>
-                      <li><strong>Kết luận khách quan (45s):</strong> Bật <code>starvation_stress.txt</code> (chứng minh chống đói CPU) và <code>equal_burst.txt</code> (nêu rõ đánh đổi khi cải tiến không vượt FCFS).</li>
-                    </ol>
-                  </div>
-                </div>
-
-                <section class="guide-section">
-                  <h3>6 Câu hỏi vấn đáp trọng tâm thường gặp</h3>
-                  <div class="qa-grid">
-                    <details class="qa-item" open>
-                      <summary>1. Tại sao tự cài <code>ReadyQueue</code> và <code>Merge Sort</code> thay vì dùng <code>std::queue</code> / <code>std::sort</code>?</summary>
-                      <p>Đề tài thuộc môn Cấu trúc Dữ liệu &amp; Giải thuật: tự cài <code>ReadyQueue</code> bằng danh sách liên kết đơn chứng minh khả năng quản lý con trỏ động (<code>head</code>/<code>tail</code>, thao tác <code>O(1)</code> và giải phóng trong <code>~ReadyQueue()</code>). Tự cài <code>Merge Sort</code> đảm bảo độ phức tạp xấu nhất luôn <code>O(n log n)</code> và <strong>ổn định tuyệt đối</strong> khi nhiều tiến trình có cùng thời điểm đến (<code>tie.txt</code>).</p>
-                    </details>
-                    <details class="qa-item">
-                      <summary>2. Làm sao đảm bảo <code>RR-HRRN</code> không gây đói CPU (starvation) cho tiến trình dài?</summary>
-                      <p>Trong công thức <code>R<sub>i</sub>(t) = 1 + W<sub>i</sub>(t) / rem<sub>i</sub></code>, khi một tiến trình dài bị trì hoãn, thời gian chờ <code>W<sub>i</sub>(t)</code> tăng tuyến tính theo đồng hồ <code>t</code> (cơ chế <em>aging</em> tự nhiên). Do đó tỷ số <code>R<sub>i</sub>(t)</code> chắc chắn tăng vượt các tiến trình ngắn mới đến và tiến trình dài luôn được cấp CPU — kiểm chứng thực tế trên <code>starvation_stress.txt</code> (<code>Max WT = 54 &lt; RR = 60</code>).</p>
-                    </details>
-                    <details class="qa-item">
-                      <summary>3. Vì sao <code>isBetterHRRN</code> dùng phép nhân chéo <code>waitA × remB &gt; waitB × remA</code>?</summary>
-                      <p>So sánh hai phân số <code>1 + wA/rA &gt; 1 + wB/rB</code> tương đương <code>wA/rA &gt; wB/rB</code>. Với <code>rA, rB &gt; 0</code>, nhân chéo số nguyên 64-bit (<code>long long</code>) tương đương hoàn toàn nhưng tránh 100% sai số dấu phẩy động IEEE-754 khi hai tỷ số bằng nhau sát nút (ví dụ <code>1/3</code> và <code>2/6</code>).</p>
-                    </details>
-                    <details class="qa-item">
-                      <summary>4. Khi một tiến trình mới đến đúng lúc tiến trình cũ hết lượt <code>q</code>, ai vào hàng đợi trước?</summary>
-                      <p>Theo quy ước khớp <code>01_CPU/expected.csv</code>: chương trình luôn duyệt đẩy tất cả tiến trình mới có <code>arrival ≤ t</code> vào cuối <code>ReadyQueue</code> <strong>trước</strong>, sau đó nếu tiến trình vừa chạy vẫn còn <code>rem &gt; 0</code> mới đẩy nó quay lại cuối hàng đợi.</p>
-                    </details>
-                    <details class="qa-item">
-                      <summary>5. Chọn lượng tử <code>q</code> quá nhỏ hoặc quá lớn ảnh hưởng thế nào?</summary>
-                      <p>Khi <code>q</code> quá nhỏ, tiến trình được phản hồi sớm (<code>Avg RT</code> thấp) nhưng số lần chuyển ngữ cảnh <code>Switches</code> tăng vọt. Khi <code>q</code> rất lớn (<code>q ≥ max Burst</code>), Round Robin và RR-HRRN đều tiệm cận hành vi không ưu tiên theo lượt (gần FCFS / HRRN thuần). Có thể trình diễn trực tiếp trên <strong>Biểu đồ 3 (Đa lượng tử q)</strong>.</p>
-                    </details>
-                    <details class="qa-item">
-                      <summary>6. Trường hợp nào thuật toán cải tiến <code>RR-HRRN</code> chưa tốt hơn thuật toán gốc?</summary>
-                      <p>Khi các tiến trình có thời lượng chạy bằng nhau (<code>equal_burst.txt</code>), FCFS đạt <code>Avg WT = 35.000</code> tốt hơn nhẹ so với RR-HRRN (<code>36.500</code>). Ngoài ra trên tải rất lớn (<code>cpu100</code>, <code>cpu1000</code>), <code>Avg RT</code> của RR-HRRN cao hơn RR thuần vì ưu tiên giải phóng tiến trình ngắn sớm hơn là chia đều ngay lượt đầu.</p>
-                    </details>
-                  </div>
-                </section>
-              </div>
             </div>
 
             <footer class="guide-deck-foot">
               <button type="button" class="btn-outline-sm" id="btn-guide-prev">← Phần trước</button>
-              <span class="guide-step-counter" id="guide-step-counter">Phần 1 / 5 · Đề bài &amp; Quy ước</span>
+              <span class="guide-step-counter" id="guide-step-counter">Phần 1 / 4 · Đề bài &amp; Quy ước</span>
               <button type="button" class="btn-outline-sm" id="btn-guide-next">Phần tiếp →</button>
             </footer>
           </div>
@@ -771,7 +662,7 @@ while done &lt; n:
             <div id="sidebar-pane-input" class="sidebar-pane sidebar-input-scroll sleek-scroll" role="tabpanel" aria-labelledby="sidebar-mode-input" hidden>
               <div class="editor-head">
                 <h2>Nhập dữ liệu mới</h2>
-                <p>Thử nghiệm trực tiếp dữ liệu mới — kiểm tra đầy đủ mọi ràng buộc như <code>main.cpp</code>.</p>
+                <p>Kiểm tra đầy đủ ràng buộc như <code>main.cpp</code>.</p>
               </div>
 
               <form id="custom-form" novalidate>
@@ -842,7 +733,7 @@ while done &lt; n:
                   <textarea
                     id="custom-raw-textarea"
                     class="raw-textarea sleek-scroll"
-                    rows="9"
+                    rows="7"
                     spellcheck="false"
                     placeholder="4 3&#10;P1 0 10&#10;P2 1 2&#10;P3 2 1&#10;P4 4 6"
                   ></textarea>

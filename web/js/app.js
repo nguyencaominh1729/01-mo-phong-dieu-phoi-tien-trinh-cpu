@@ -275,14 +275,13 @@
   }
 
   // ============================================================================
-  // TAB 1: FULL-PAGE 5-CHAPTER THUYẾT MINH DECK
+  // TAB 1: FULL-PAGE 4-SLIDE THUYẾT TRÌNH DECK
   // ============================================================================
   const GUIDE_CHAPTER_TITLES = [
     'Đề bài & Quy ước',
     'Kiến trúc C++ & CTDL',
     '3 Thuật toán & RR-HRRN',
-    'Benchmark & Đánh giá',
-    'Chạy C++ & Vấn đáp'
+    'Benchmark & Đánh giá'
   ];
 
   function buildGuideBenchmarkTable() {
@@ -1535,7 +1534,7 @@
       }
     });
 
-    // TAB 1: THUYẾT MINH 5-CHAPTER DECK CONTROLS
+    // TAB 1: THUYẾT TRÌNH 4-SLIDE DECK CONTROLS
     const guidePanel = $('panel-guide');
     const gTabs = Array.from(guidePanel.querySelectorAll('.guide-tab[data-guide-tab]'));
     gTabs.forEach((t) => {
@@ -1561,11 +1560,6 @@
     $('btn-guide-prev').addEventListener('click', () => activateGuideChapter(appState.guide.chapterIdx - 1, false));
     $('btn-guide-next').addEventListener('click', () => activateGuideChapter(appState.guide.chapterIdx + 1, false));
 
-    $('btn-guide-goto-charts').addEventListener('click', () => {
-      activateTab('charts', false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
     guidePanel.addEventListener('click', (e) => {
       const jumpBtn = e.target.closest('[data-guide-jump-ds]');
       if (jumpBtn) {
@@ -1576,17 +1570,6 @@
         selectPresetDataset(ds.id);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(`Đang trình diễn "${ds.name}" trên Biểu đồ.`);
-        return;
-      }
-
-      const copyBtn = e.target.closest('[data-copy-cmd]');
-      if (copyBtn) {
-        const cmd = copyBtn.dataset.copyCmd;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(cmd).then(() => showToast('Đã sao chép câu lệnh vào clipboard.')).catch(() => showToast(cmd));
-        } else {
-          showToast(`Câu lệnh: ${cmd}`);
-        }
       }
     });
 
