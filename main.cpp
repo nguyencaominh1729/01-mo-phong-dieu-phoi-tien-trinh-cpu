@@ -1307,6 +1307,57 @@ void printRules() {
     cout << "================================================================================\n";
 }
 
+// luu danh sach hien tai theo dung dinh dang loadDatasetFromFile()
+bool saveDatasetToFile(const string& path, const vector<Process>& processes,
+                       long long quantum, string& error) {
+    if (!validSimulationInput(processes, quantum, error)) return false;
+    ofstream fout(path.c_str());
+    if (!fout.is_open()) {
+        error = "Khong mo duoc tep de ghi: " + path;
+        return false;
+    }
+    fout << processes.size() << " " << quantum << "\n";
+    for (const Process& p : processes) {
+        fout << p.pid << " " << p.arrival << " " << p.burst << "\n";
+    }
+    fout.close();
+    if (!fout) {
+        error = "Loi khi ghi tep: " + path;
+        return false;
+    }
+    return true;
+}
+
+// goi tu menu 2 de nhap ten tep va xac nhan ghi de
+void saveCurrentDataset(const vector<Process>& processes, long long quantum){
+    if (processes.empty() || quantum <= 0){
+        cout << "[CANH BAO] Hay doc tep hoac nhap du lieu truoc\n";
+        return;
+    }
+    cout << "Nhap ten hoac duong dan tep .txt: ";
+    string path;
+    if (!getline(cin, path)) return;
+    path = trimLine(path);
+    if (path.empty()) return;
+    if (path.size() < 4 || path.substr(path.size() - 4) != ".txt") path += ".txt";
+
+    ifstream existing(path.c_str());
+    if (existing.is_open()){
+        existing.close();
+        cout << "Tep da ton tai. Ghi de? (y/n): ";
+        string answer;
+        if (!getline(cin, answer)) return;
+        answer = trimLine(answer);
+        if (answer != "y" && answer != "Y"){
+            cout << "Da huy luu tep\n";
+            return;
+        }
+    }
+    string error;
+    if (saveDatasetToFile(path, processes, quantum, error)) cout << "Da luu du lieu vao: " << path << endl;
+    else cout << "[LOI]" << error << endl;
+}
+
 int main(int argc, char* argv[]) {
     // --full co the dung truoc --file hoac --test.
     if (argc >= 2 && string(argv[1]) == "--full") {
@@ -1360,7 +1411,7 @@ int main(int argc, char* argv[]) {
         cout << "Du lieu dang mo: " << currentSource
              << " | n = " << processes.size()
              << " | q = " << quantum << "\n";
-        cout << "  1. Doc du lieu tu tep (vi du: 01_CPU/sample.txt, 01_CPU/cpu10.txt)\n";
+        cout << "  1. Doc du lieu tu tep (vi du: 01_CPU/sample.txt, cpu10.txt)\n";
         cout << "  2. Nhap danh sach tien trinh moi tu ban phim\n";
         cout << "  3. Thay doi luong tu thoi gian q\n";
         cout << "  4. Chay & so sanh 3 thuat toan (Gantt + Bang + Phan tich FCFS->RR)\n";
@@ -1374,12 +1425,12 @@ int main(int argc, char* argv[]) {
         if (!getline(cin, choiceStr)) break;
         long long choice = -1;
         if (!parseInteger(trimLine(choiceStr), choice)) {
-            cout << "[LOI] Vui long nhap so tu 0 den 6.\n";
+            cout << "[LOI] Vui long nhap so tu 0 den 7.\n";
             continue;
         }
 
         if (choice == 0) {
-            cout << "Tam biet!\n";
+            cout << "Da thoat khoi chuong trinh!\n";
             break;
         } else if (choice == 1) {
             cout << "Nhap duong dan tep (de trong de mo 01_CPU/sample.txt): ";
@@ -1387,6 +1438,7 @@ int main(int argc, char* argv[]) {
             if (!getline(cin, path)) break;
             path = trimLine(path);
             if (path.empty()) path = "01_CPU/sample.txt";
+            else path = "01_CPU/" + path;
 
             vector<Process> temp;
             long long newQ = 0;
@@ -1403,6 +1455,14 @@ int main(int argc, char* argv[]) {
         } else if (choice == 2) {
             if (inputDatasetFromKeyboard(processes, quantum)) {
                 currentSource = "<nhap tu ban phim>";
+                // hoi luu sau khi nhap thanh cong
+                cout << "Ban co muon luu du lieu ra tep .txt? (y/n): ";
+                string answer;
+                if (!getline(cin, answer)) break;
+                answer = trimLine(answer);
+                if (answer == "y" || answer == "Y") {
+                    saveCurrentDataset(processes, quantum);
+                }
             }
         } else if (choice == 3) {
             if (processes.empty()) {
