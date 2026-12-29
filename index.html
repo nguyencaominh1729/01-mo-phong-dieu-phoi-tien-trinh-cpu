@@ -377,8 +377,7 @@
 
               <section class="evidence-panel" aria-labelledby="preset-insight-heading">
                 <div class="panel-head">
-                  <h3 id="preset-insight-heading">Nhận xét thuyết trình</h3>
-                  <span class="panel-note">Phân tích tự động theo bộ dữ liệu</span>
+                  <h3 id="preset-insight-heading">Nhận xét</h3>
                 </div>
                 <ul class="insight-list" id="preset-insight-list"></ul>
               </section>
@@ -398,13 +397,48 @@
         hidden
       >
         <div class="custom-layout">
-          <aside class="custom-editor-panel" aria-label="Trình nhập dữ liệu tiến trình">
-            <div class="editor-head">
-              <h2>Nhập dữ liệu tự tạo</h2>
-              <p>Thử nghiệm trực tiếp dữ liệu mới khi bảo vệ — kiểm tra đầy đủ mọi ràng buộc như <code>main.cpp</code>.</p>
+          <aside class="custom-editor-panel" aria-label="Quản lý và nhập dữ liệu tiến trình">
+            <div class="custom-panel-switch" role="tablist" aria-label="Chọn giữa danh sách dữ liệu và nhập mới">
+              <button
+                type="button"
+                role="tab"
+                class="custom-switch-btn"
+                id="custom-view-data-btn"
+                data-custom-panel="data"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Dữ liệu
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="custom-switch-btn"
+                id="custom-view-input-btn"
+                data-custom-panel="input"
+                aria-selected="true"
+              >
+                Nhập
+              </button>
             </div>
 
-            <form id="custom-form" novalidate>
+            <!-- PANE A: MENU DỮ LIỆU (Phân loại Dữ liệu tự nhập & Dữ liệu có sẵn) -->
+            <div id="custom-pane-data" class="custom-pane" role="tabpanel" aria-labelledby="custom-view-data-btn" hidden>
+              <div class="sidebar-head custom-data-head">
+                <h2 class="sidebar-title">Danh sách dữ liệu</h2>
+                <span class="sidebar-meta" id="custom-data-count">0 tệp</span>
+              </div>
+              <div class="dataset-scroll-area custom-data-scroll sleek-scroll" id="custom-data-list" role="navigation" aria-label="Danh sách dữ liệu tự nhập và có sẵn"></div>
+            </div>
+
+            <!-- PANE B: NHẬP DỮ LIỆU MỚI -->
+            <div id="custom-pane-input" class="custom-pane" role="tabpanel" aria-labelledby="custom-view-input-btn">
+              <div class="editor-head">
+                <h2>Nhập dữ liệu mới</h2>
+                <p>Thử nghiệm trực tiếp dữ liệu mới khi bảo vệ — kiểm tra đầy đủ mọi ràng buộc như <code>main.cpp</code>.</p>
+              </div>
+
+              <form id="custom-form" novalidate>
               <div class="form-row-2">
                 <div class="field">
                   <label for="custom-name">Tên bộ dữ liệu</label>
@@ -482,13 +516,14 @@
 
               <div class="editor-actions">
                 <button type="submit" class="btn-primary" id="btn-run-custom">
-                  Vẽ biểu đồ &amp; Lưu lịch sử
+                  Vẽ biểu đồ
                 </button>
                 <button type="button" class="btn-outline" id="btn-download-txt" title="Xuất tệp .txt chuẩn để chạy trực tiếp với main.exe">
-                  Tải .txt
+                  Tải file
                 </button>
               </div>
-            </form>
+              </form>
+            </div>
           </aside>
 
           <div class="stage-column">
@@ -557,7 +592,7 @@
 
               <section class="evidence-panel" aria-labelledby="custom-insight-heading">
                 <div class="panel-head">
-                  <h3 id="custom-insight-heading">Nhận xét tự động</h3>
+                  <h3 id="custom-insight-heading">Nhận xét</h3>
                 </div>
                 <ul class="insight-list" id="custom-insight-list"></ul>
               </section>

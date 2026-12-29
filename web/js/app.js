@@ -5,6 +5,7 @@
   'use strict';
 
   const STORAGE_KEY = 'cpu_sched_presentation_history_v2';
+  const CUSTOM_DATA_KEY = 'cpu_sched_custom_datasets_v1';
   const THEME_KEY = 'cpu_sched_theme';
   const TAB_ORDER = { presets: 0, custom: 1, history: 2 };
 
@@ -31,6 +32,7 @@
     custom: {
       name: 'demo_tu_nhap.txt',
       quantum: 3,
+      leftPanel: 'input', // 'data' | 'input'
       editorMode: 'table',
       rows: [
         { pid: 'L1', arrival: 0, burst: 14 },
@@ -40,6 +42,8 @@
         { pid: 'S3', arrival: 6, burst: 2 }
       ],
       rawText: '',
+      savedDatasets: [],
+      activeSourceKey: 'custom:seed-demo',
       activeSim: null,
       activeProcesses: null,
       activeName: 'demo_tu_nhap.txt',
@@ -710,8 +714,225 @@
   }
 
   // ============================================================================
-  // TAB 2: CUSTOM INPUT & LIVE CHARTING
+  // TAB 2: CUSTOM INPUT & DATA SWITCHER (Dữ liệu | Nhập)
   // ============================================================================
+  function buildSeedCustomDataset() {
+    const rows = [
+      { pid: 'L1', arrival: 0, burst: 14 },
+      { pid: 'S1', arrival: 1, burst: 2 },
+      { pid: 'S2', arrival: 2, burst: 3 },
+      { pid: 'M1', arrival: 4, burst: 6 },
+      { pid: 'S3', arrival: 6, burst: 2 }
+    ];
+    return {
+      id: 'seed-demo',
+      name: 'demo_tu_nhap.txt',
+      quantum: 3,
+      n: rows.length,
+      raw: Scheduler.formatDatasetText(rows, 3),
+      createdAt: Date.now()
+    };
+  }
+
+  function loadCustomDatasets() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_DATA_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          appState.custom.savedDatasets = parsed;
+          return;
+        }
+      }
+    } catch (_) {}
+    appState.custom.savedDatasets = [buildSeedCustomDataset()];
+  }
+
+  function saveCustomDatasetsStorage() {
+    try {
+      localStorage.setItem(CUSTOM_DATA_KEY, JSON.stringify(appState.custom.savedDatasets.slice(0, 40)));
+    } catch (_) {}
+  }
+
+  function upsertCustomDataset({ name, quantum, raw, n }) {
+    const existingIdx = appState.custom.savedDatasets.findIndex((d) => d.name === name && d.raw === raw);
+    if (existingIdx >= 0) {
+      const item = appState.custom.savedDatasets.splice(existingIdx, 1)[0];
+      item.quantum = quantum;
+      item.n = n;
+      item.createdAt = Date.now();
+      appState.custom.savedDatasets.unshift(item);
+      appState.custom.activeSourceKey = `custom:${item.id}`;
+    } else {
+      const item = {
+        id: `cd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        quantum,
+        n,
+        raw,
+        createdAt: Date.now()
+      };
+      appState.custom.savedDatasets.unshift(item);
+      appState.custom.activeSourceKey = `custom:${item.id}`;
+    }
+    saveCustomDatasetsStorage();
+    renderCustomDataMenu();
+  }
+
+  function switchCustomLeftPanel(panel, focusTab) {
+    const mode = panel === 'data' ? 'data' : 'input';
+    appState.custom.leftPanel = mode;
+    const btnData = $('custom-view-data-btn');
+    const btnInput = $('custom-view-input-btn');
+    const paneData = $('custom-pane-data');
+    const paneInput = $('custom-pane-input');
+    if (btnData) {
+      btnData.setAttribute('aria-selected', String(mode === 'data'));
+      btnData.tabIndex = mode === 'data' ? 0 : -1;
+      if (mode === 'data' && focusTab) btnData.focus();
+    }
+    if (btnInput) {
+      btnInput.setAttribute('aria-selected', String(mode === 'input'));
+      btnInput.tabIndex = mode === 'input' ? 0 : -1;
+      if (mode === 'input' && focusTab) btnInput.focus();
+    }
+    if (paneData) paneData.hidden = mode !== 'data';
+    if (paneInput) paneInput.hidden = mode !== 'input';
+    if (mode === 'data') renderCustomDataMenu();
+  }
+
+  function loadDatasetIntoCustom(item, sourceKey) {
+    const parsed = Scheduler.parseDatasetText(item.raw);
+    if (!parsed.ok) {
+      showToast('Không thể đọc dữ liệu đã chọn.');
+      return;
+    }
+    appState.custom.activeSourceKey = sourceKey;
+    $('custom-name').value = item.name;
+    $('custom-quantum').value = parsed.quantum;
+    appState.custom.quantum = parsed.quantum;
+    appState.custom.rows = parsed.processes.map((p) => ({ pid: p.pid, arrival: p.arrival, burst: p.burst }));
+    appState.custom.rawText = item.raw;
+    $('custom-raw-textarea').value = item.raw;
+    renderCustomTableRows();
+    runCustomSimulation(false);
+    renderCustomDataMenu();
+  }
+
+  function renderCustomDataMenu() {
+    const listEl = $('custom-data-list');
+    const countEl = $('custom-data-count');
+    if (!listEl) return;
+
+    const customItems = appState.custom.savedDatasets;
+    const builtinItems = PRESETS.filter((d) => d.group !== 'invalid');
+    const activeKey = appState.custom.activeSourceKey;
+
+    if (countEl) countEl.textContent = `${customItems.length + builtinItems.length} tệp`;
+
+    const customGroupHtml = `
+      <div class="dataset-group">
+        <p class="dataset-group-label"><span>Dữ liệu tự nhập (${customItems.length})</span></p>
+        ${customItems.length === 0 ? `
+          <div class="custom-empty-data">
+            <p>Chưa có bộ dữ liệu tự nhập nào. Chuyển sang mục <strong>Nhập</strong> rồi bấm <strong>Vẽ biểu đồ</strong> để lưu tại đây.</p>
+            <button type="button" class="btn-outline-sm" data-goto-custom-input>Nhập dữ liệu mới →</button>
+          </div>
+        ` : `
+          <ul class="dataset-list">
+            ${customItems.map((d) => {
+              const key = `custom:${d.id}`;
+              const isActive = activeKey === key;
+              return `
+                <li class="custom-ds-row">
+                  <button
+                    type="button"
+                    class="dataset-item-btn${isActive ? ' is-active' : ''}"
+                    data-custom-pick-id="${Charts.escHtml(d.id)}"
+                    aria-current="${isActive ? 'true' : 'false'}"
+                  >
+                    <span class="ds-name-wrap">
+                      <span class="ds-name">${Charts.escHtml(d.name)}</span>
+                      <span class="ds-sub">q = ${d.quantum} · Tự nhập</span>
+                    </span>
+                    <span class="ds-pill">n=${d.n}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="custom-ds-del"
+                    data-custom-del-id="${Charts.escHtml(d.id)}"
+                    aria-label="Xóa ${Charts.escHtml(d.name)}"
+                    title="Xóa khỏi danh sách tự nhập"
+                  >✕</button>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        `}
+      </div>
+    `;
+
+    const builtinGroupHtml = `
+      <div class="dataset-group">
+        <p class="dataset-group-label"><span>Dữ liệu có sẵn (${builtinItems.length})</span></p>
+        <ul class="dataset-list">
+          ${builtinItems.map((d) => {
+            const parsed = Scheduler.parseDatasetText(d.raw);
+            const key = `preset:${d.id}`;
+            const isActive = activeKey === key;
+            return `
+              <li>
+                <button
+                  type="button"
+                  class="dataset-item-btn${isActive ? ' is-active' : ''}"
+                  data-builtin-pick-id="${Charts.escHtml(d.id)}"
+                  aria-current="${isActive ? 'true' : 'false'}"
+                >
+                  <span class="ds-name-wrap">
+                    <span class="ds-name">${Charts.escHtml(d.name)}</span>
+                    <span class="ds-sub">${Charts.escHtml(d.tag)}</span>
+                  </span>
+                  <span class="ds-pill">n=${parsed.processes.length}</span>
+                </button>
+              </li>
+            `;
+          }).join('')}
+        </ul>
+      </div>
+    `;
+
+    listEl.innerHTML = customGroupHtml + builtinGroupHtml;
+
+    const gotoBtn = listEl.querySelector('[data-goto-custom-input]');
+    if (gotoBtn) gotoBtn.addEventListener('click', () => switchCustomLeftPanel('input', false));
+
+    listEl.querySelectorAll('[data-custom-pick-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = appState.custom.savedDatasets.find((x) => x.id === btn.dataset.customPickId);
+        if (item) loadDatasetIntoCustom(item, `custom:${item.id}`);
+      });
+    });
+
+    listEl.querySelectorAll('[data-custom-del-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.customDelId;
+        appState.custom.savedDatasets = appState.custom.savedDatasets.filter((x) => x.id !== id);
+        if (appState.custom.activeSourceKey === `custom:${id}`) appState.custom.activeSourceKey = null;
+        saveCustomDatasetsStorage();
+        renderCustomDataMenu();
+        showToast('Đã xóa bộ dữ liệu khỏi danh sách tự nhập.');
+      });
+    });
+
+    listEl.querySelectorAll('[data-builtin-pick-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ds = getPresetById(btn.dataset.builtinPickId);
+        loadDatasetIntoCustom({ name: ds.name, raw: ds.raw }, `preset:${ds.id}`);
+      });
+    });
+  }
+
   function renderCustomTableRows() {
     const list = $('custom-rows-list');
     list.innerHTML = appState.custom.rows.map((r, idx) => `
@@ -842,6 +1063,12 @@
     renderCustomStage('fade');
 
     if (saveToHistory) {
+      upsertCustomDataset({
+        name: validated.name,
+        quantum: validated.quantum,
+        raw: validated.raw,
+        n: validated.processes.length
+      });
       addHistoryRecord({
         name: validated.name,
         source: 'custom',
@@ -849,7 +1076,7 @@
         quantum: validated.quantum,
         sim
       });
-      showToast(`Đã vẽ biểu đồ và lưu "${validated.name}" vào Lịch sử.`);
+      showToast(`Đã vẽ biểu đồ và lưu "${validated.name}" vào Dữ liệu & Lịch sử.`);
     }
     return true;
   }
@@ -1022,6 +1249,8 @@
       return;
     }
     activateTab('custom');
+    switchCustomLeftPanel('input', false);
+    appState.custom.activeSourceKey = null;
     $('custom-name').value = rec.name;
     $('custom-quantum').value = rec.quantum;
     appState.custom.quantum = rec.quantum;
@@ -1236,6 +1465,7 @@
   function init() {
     initTheme();
     loadHistory();
+    loadCustomDatasets();
 
     const tabs = Array.from(document.querySelectorAll('[role="tab"][data-tab]'));
     tabs.forEach((tab, idx) => {
@@ -1336,6 +1566,8 @@
       const ds = getPresetById(appState.preset.datasetId);
       const parsed = Scheduler.parseDatasetText(ds.raw);
       activateTab('custom');
+      switchCustomLeftPanel('input', false);
+      appState.custom.activeSourceKey = null;
       $('custom-name').value = `copy_${ds.name}`;
       if (parsed.ok) {
         appState.custom.quantum = appState.preset.quantum;
@@ -1355,6 +1587,19 @@
 
     renderCustomTableRows();
     syncTableToText();
+    renderCustomDataMenu();
+
+    const customPanelBtns = Array.from(document.querySelectorAll('[data-custom-panel]'));
+    customPanelBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => switchCustomLeftPanel(btn.dataset.customPanel, false));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = customPanelBtns[(idx + 1) % customPanelBtns.length];
+          switchCustomLeftPanel(next.dataset.customPanel, true);
+        }
+      });
+    });
 
     $('mode-btn-table').addEventListener('click', () => switchCustomEditorMode('table'));
     $('mode-btn-text').addEventListener('click', () => switchCustomEditorMode('text'));
